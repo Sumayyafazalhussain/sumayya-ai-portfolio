@@ -284,10 +284,46 @@ html.has-liquid-cursor input[type="checkbox"] {
   opacity: 1;
 }
 
-/* Service icons draw-on */
-.svc-icon [data-draw] {
+/* Service icons: draw-on + slow idle loops */
+.svc-icon [data-draw]:not([stroke-dasharray]) {
   stroke-dasharray: 1;
   stroke-dashoffset: 0;
+}
+.svc-idle-spin {
+  animation: svc-spin 28s linear infinite;
+}
+.svc-idle-pulse {
+  animation: svc-pulse 2.6s ease-in-out infinite;
+}
+.svc-idle-scan {
+  animation: svc-scan 3.2s var(--ease-curtain) infinite;
+}
+.svc-idle-flow {
+  animation: svc-flow 2.8s linear infinite;
+}
+.svc-idle-float {
+  animation: svc-float 4.5s ease-in-out infinite;
+}
+@keyframes svc-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes svc-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.6); opacity: 0.55; }
+}
+@keyframes svc-scan {
+  0% { transform: translateY(0); opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translateY(52px); opacity: 0; }
+}
+@keyframes svc-flow {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes svc-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
 }
 
 /* ───────────────────────── Reduced motion ───────────────────────── */
