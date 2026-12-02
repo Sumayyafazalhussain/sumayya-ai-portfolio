@@ -94,8 +94,8 @@ export default function ContactForm() {
   };
 
   const field =
-    "peer w-full border-0 border-b border-line bg-transparent px-0 pb-3 pt-2 text-lg text-ivory outline-none transition-colors duration-500 placeholder:text-muted/60 focus:border-rose focus-visible:outline-none aria-[invalid=true]:border-rose";
-  const label = "block text-[0.78rem] uppercase tracking-[0.18em] text-muted";
+    "peer w-full border-0 border-b border-line bg-transparent px-0 pb-3 pt-2 text-base text-fg outline-none transition-colors duration-500 placeholder:text-muted/60 focus:border-orchid focus:shadow-[0_1px_0_0_var(--color-orchid)] focus-visible:outline-none aria-[invalid=true]:border-rose";
+  const label = "label block";
   const err = (k: ContactField) =>
     errors[k] ? (
       <motion.p
@@ -127,20 +127,26 @@ export default function ContactForm() {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-            className="flex min-h-[520px] flex-col items-start justify-center rounded-[28px] border border-line bg-surface p-10 md:p-14"
+            className="flex min-h-[460px] flex-col items-start justify-center rounded-2xl border border-line bg-surface-2/60 p-8 md:p-12"
           >
-            <svg viewBox="0 0 64 64" className="h-20 w-20" aria-hidden>
+            <svg viewBox="0 0 64 64" className="h-16 w-16" aria-hidden>
+              <defs>
+                <linearGradient id="okg" x1="0" x2="1">
+                  <stop offset="0" stopColor="#F59AC2" />
+                  <stop offset="1" stopColor="#B794F6" />
+                </linearGradient>
+              </defs>
               <motion.circle
-                cx="32" cy="32" r="30" fill="none" stroke="var(--color-gold)" strokeWidth="1"
+                cx="32" cy="32" r="30" fill="none" stroke="var(--color-orchid)" strokeWidth="1"
                 initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.1, ease: [0.76, 0, 0.24, 1] }}
               />
               <motion.path
-                d="M20 33 L28.5 41 L45 24" fill="none" stroke="var(--color-rose)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+                d="M20 33 L28.5 41 L45 24" fill="none" stroke="url(#okg)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
                 initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.7, delay: 0.8, ease: [0.22, 1, 0.36, 1] }}
               />
             </svg>
-            <h3 className="mt-10 font-display text-[clamp(2rem,3.4vw,3.2rem)] font-bold leading-[1] tracking-[-0.04em] text-ivory">
-              Thank you, <span className="serif-accent font-normal">{values.name.split(" ")[0]}</span>.
+            <h3 className="mt-10 text-[clamp(2rem,3.4vw,3.2rem)] font-bold leading-[1] tracking-[-0.04em] text-fg">
+              Thank you, <span className="text-accent">{values.name.split(" ")[0]}</span>.
             </h3>
             <p className="mt-5 max-w-[40ch] text-lg text-muted">Your message is on its way. I&apos;ll reply to {values.email} soon.</p>
           </motion.div>
@@ -152,13 +158,13 @@ export default function ContactForm() {
             onSubmit={onSubmit}
             exit={{ opacity: 0, y: -20, filter: "blur(8px)" }}
             transition={{ duration: 0.5 }}
-            className="grid gap-10"
+            className="grid gap-8"
             aria-describedby={id("required-note")}
           >
             <p id={id("required-note")} className="sr-only">
               All fields are required.
             </p>
-            <div className="grid gap-10 md:grid-cols-2 md:gap-8">
+            <div className="grid gap-8 md:grid-cols-2 md:gap-8">
               <div>
                 <label htmlFor={id("name")} className={label}>Name</label>
                 <input {...a11y("name")} name="name" autoComplete="name" required value={values.name} onChange={(e) => set("name", e.target.value)} className={field} />
@@ -184,10 +190,10 @@ export default function ContactForm() {
                 >
                   <option value="" disabled>Select one</option>
                   {contact.projectTypes.map((t) => (
-                    <option key={t} value={t} className="bg-surface text-ivory">{t}</option>
+                    <option key={t} value={t} className="bg-surface text-fg">{t}</option>
                   ))}
                 </select>
-                <svg aria-hidden viewBox="0 0 16 16" className="pointer-events-none absolute right-1 top-1/2 h-4 w-4 -translate-y-1/2 text-gold">
+                <svg aria-hidden viewBox="0 0 16 16" className="pointer-events-none absolute right-1 top-1/2 h-4 w-4 -translate-y-1/2 text-muted">
                   <path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.3" />
                 </svg>
               </div>
@@ -215,12 +221,12 @@ export default function ContactForm() {
                   required
                   checked={values.consent}
                   onChange={(e) => set("consent", e.target.checked)}
-                  className="peer mt-0.5 grid h-5 w-5 shrink-0 cursor-pointer appearance-none place-content-center rounded-[6px] border border-ivory/30 transition-colors duration-300 checked:border-rose checked:bg-rose aria-[invalid=true]:border-rose"
+                  className="peer mt-0.5 grid h-5 w-5 shrink-0 cursor-pointer appearance-none place-content-center rounded-[6px] border border-fg/30 transition-colors duration-300 checked:border-orchid checked:bg-orchid aria-[invalid=true]:border-rose"
                 />
                 <svg aria-hidden viewBox="0 0 16 16" className="pointer-events-none absolute mt-0.5 h-5 w-5 scale-50 p-0.5 text-bg opacity-0 transition-all duration-300 peer-checked:scale-100 peer-checked:opacity-100">
                   <path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
-                <span className="text-[0.98rem] leading-relaxed text-ivory/85">{contact.consent}</span>
+                <span className="text-[0.98rem] leading-relaxed text-fg/85">{contact.consent}</span>
               </label>
               {err("consent")}
             </div>
@@ -230,7 +236,7 @@ export default function ContactForm() {
                 type="submit"
                 disabled={status === "loading"}
                 data-cursor="Send"
-                className="group relative inline-flex h-16 items-center gap-4 overflow-hidden rounded-full bg-rose pl-9 pr-3 text-base font-medium text-bg transition-colors duration-500 hover:bg-ivory disabled:cursor-wait"
+                className="group relative inline-flex h-14 items-center gap-4 overflow-hidden rounded-full bg-fg pl-8 pr-2 text-[0.95rem] font-medium text-bg transition-shadow duration-500 hover:shadow-[0_10px_40px_-8px_rgb(183_148_246/0.55),0_0_0_1px_rgb(245_154_194/0.6)] disabled:cursor-wait"
               >
                 <span className="roll">
                   <span className="roll__inner">
@@ -238,9 +244,9 @@ export default function ContactForm() {
                     <span aria-hidden>{status === "loading" ? "Sending…" : "Send message"}</span>
                   </span>
                 </span>
-                <span aria-hidden className="flex h-11 w-11 items-center justify-center rounded-full bg-bg text-rose">
+                <span aria-hidden className="flex h-11 w-11 items-center justify-center rounded-full bg-bg text-fg">
                   {status === "loading" ? (
-                    <span className="h-4 w-4 animate-spin rounded-full border border-rose border-t-transparent" />
+                    <span className="h-4 w-4 animate-spin rounded-full border border-fg border-t-transparent" />
                   ) : (
                     <svg viewBox="0 0 16 16" className="h-4 w-4 transition-transform duration-500 group-hover:translate-x-0.5">
                       <path d="M2 8h12M9 3l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.4" />
@@ -251,7 +257,7 @@ export default function ContactForm() {
               {status === "mailto" && (
                 <p className="text-muted">
                   Your email app should open now. If it doesn&apos;t,{" "}
-                  <a className="link-underline link-underline--static text-ivory" href={mailtoHref(values)}>
+                  <a className="link-underline text-fg" href={mailtoHref(values)}>
                     click here
                   </a>
                   .
@@ -260,7 +266,7 @@ export default function ContactForm() {
               {status === "error" && (
                 <p className="text-muted">
                   Something went wrong.{" "}
-                  <a className="link-underline link-underline--static text-ivory" href={mailtoHref(values)}>
+                  <a className="link-underline text-fg" href={mailtoHref(values)}>
                     Email me directly
                   </a>
                   .

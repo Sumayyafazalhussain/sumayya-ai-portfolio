@@ -65,7 +65,7 @@ export default function Projects() {
           id="projects-title"
           title="Selected"
           accent="work."
-          lede="A few builds, shown as the apps they are. Swap in real projects in src/data/projects.ts."
+          lede="A few builds, shown as the apps they are."
         />
       </div>
 

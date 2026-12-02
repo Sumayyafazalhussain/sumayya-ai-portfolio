@@ -1,100 +1,104 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
-import { AnimatePresence, motion } from "framer-motion";
 import { gsap, useGSAP, MQ } from "@/lib/gsap";
-import { contact, person } from "@/data/site";
-import SectionHeader from "@/components/ui/SectionHeader";
-import MagneticButton from "@/components/ui/MagneticButton";
+import { contact, socials, person } from "@/data/site";
 import RevealHeading from "@/components/animations/RevealHeading";
-import Reveal from "@/components/animations/Reveal";
+import { CheckIcon, CopyIcon, DownloadIcon, MailIcon, SearchIcon, SocialIcon, WhatsAppIcon } from "@/components/ui/Icons";
 
-// split into its own chunk (keeps zod out of the initial bundle); still server-rendered
+// own chunk (keeps zod out of the initial bundle); still server-rendered
 const ContactForm = dynamic(() => import("@/components/ui/ContactForm"));
 
-const ArrowOut = () => (
-  <svg aria-hidden viewBox="0 0 16 16" className="h-3.5 w-3.5 shrink-0 transition-transform duration-500 ease-[var(--ease-silk)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5">
-    <path d="M4 12 12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" strokeWidth="1.4" />
-  </svg>
-);
+type Action = {
+  id: string;
+  group: "Contact" | "Profiles" | "Files";
+  label: string;
+  detail: string;
+  icon: ReactNode;
+  run: () => void | Promise<void>;
+};
 
-function CopyEmail() {
-  const [copied, setCopied] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(contact.email);
-    } catch {
-      const t = document.createElement("textarea");
-      t.value = contact.email;
-      t.style.position = "fixed";
-      t.style.opacity = "0";
-      document.body.appendChild(t);
-      t.select();
-      document.execCommand("copy");
-      t.remove();
-    }
-    setCopied(true);
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setCopied(false), 2400);
-  };
-
-  return (
-    <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-      <a
-        href={`mailto:${contact.email}`}
-        className="link-underline break-all font-display text-[clamp(1.5rem,2.6vw,2.4rem)] font-semibold tracking-[-0.03em] text-ivory transition-colors hover:text-rose"
-      >
-        {contact.email}
-      </a>
-      <button
-        type="button"
-        onClick={copy}
-        className="relative inline-flex h-10 items-center gap-2 overflow-hidden rounded-full border border-ivory/20 px-4 text-[0.85rem] text-ivory transition-colors duration-500 hover:border-rose"
-        aria-label={copied ? "Email address copied" : "Copy email address"}
-      >
-        <span className="relative h-4 w-4" aria-hidden>
-          <AnimatePresence initial={false} mode="wait">
-            {copied ? (
-              <motion.svg key="ok" viewBox="0 0 16 16" className="absolute inset-0 h-4 w-4 text-rose" initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.4, opacity: 0 }}>
-                <motion.path d="M3 8.5l3.2 3.2L13 4.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }} />
-              </motion.svg>
-            ) : (
-              <motion.svg key="copy" viewBox="0 0 16 16" className="absolute inset-0 h-4 w-4" initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.4, opacity: 0 }}>
-                <rect x="5" y="5" width="8.5" height="8.5" rx="2" fill="none" stroke="currentColor" strokeWidth="1.2" />
-                <path d="M10.5 3.2V3a1.5 1.5 0 0 0-1.5-1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.2" fill="none" stroke="currentColor" strokeWidth="1.2" />
-              </motion.svg>
-            )}
-          </AnimatePresence>
-        </span>
-        <span aria-hidden className="min-w-[3.6rem] text-left">{copied ? "Copied" : "Copy"}</span>
-      </button>
-      <span role="status" aria-live="polite" className="sr-only">
-        {copied ? "Email address copied to clipboard" : ""}
-      </span>
-    </div>
-  );
+async function copyText(text: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const t = document.createElement("textarea");
+    t.value = text;
+    t.style.position = "fixed";
+    t.style.opacity = "0";
+    document.body.appendChild(t);
+    t.select();
+    document.execCommand("copy");
+    t.remove();
+  }
 }
 
-function DownloadCV() {
-  const [missing, setMissing] = useState(false);
-  return (
-    <div className="flex flex-wrap items-center gap-4">
-      <MagneticButton
-        label={contact.cv.label}
-        href={contact.cv.href}
-        download
-        cursor="CV"
-        icon={
-          <svg aria-hidden viewBox="0 0 16 16" className="h-3.5 w-3.5 transition-transform duration-500 group-hover:translate-y-0.5">
-            <path d="M8 1.5v10M3.5 7.5 8 12l4.5-4.5M2.5 14.5h11" fill="none" stroke="currentColor" strokeWidth="1.4" />
-          </svg>
-        }
-        onClick={async (e) => {
-          // Don't navigate to a 404 if the CV hasn't been added yet.
-          e.preventDefault();
+const open = (href: string) => window.open(href, "_blank", "noopener,noreferrer");
+
+/**
+ * ⌘K-style command palette: a combobox that filters actions; ↑/↓ to move, Enter to run.
+ * ⌘K / Ctrl+K anywhere on the page jumps here.
+ */
+function CommandPalette() {
+  const uid = useId();
+  const input = useRef<HTMLInputElement>(null);
+  const [query, setQuery] = useState("");
+  const [active, setActive] = useState(0);
+  const [copied, setCopied] = useState(false);
+  const [notice, setNotice] = useState("");
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  const actions: Action[] = useMemo(
+    () => [
+      {
+        id: "copy",
+        group: "Contact",
+        label: "Copy email",
+        detail: contact.email,
+        icon: <CopyIcon className="h-4 w-4" />,
+        run: async () => {
+          await copyText(contact.email);
+          setCopied(true);
+          setNotice("Email address copied to clipboard.");
+          clearTimeout(timer.current);
+          timer.current = setTimeout(() => setCopied(false), 2400);
+        },
+      },
+      {
+        id: "mail",
+        group: "Contact",
+        label: "Send an email",
+        detail: "opens your mail app",
+        icon: <MailIcon className="h-4 w-4" />,
+        run: () => {
+          window.location.href = `mailto:${contact.email}`;
+        },
+      },
+      {
+        id: "whatsapp",
+        group: "Contact",
+        label: "WhatsApp",
+        detail: contact.whatsapp.label,
+        icon: <WhatsAppIcon className="h-4 w-4" />,
+        run: () => open(contact.whatsapp.href),
+      },
+      ...socials.map<Action>((s) => ({
+        id: s.id,
+        group: "Profiles",
+        label: s.label,
+        detail: s.handle,
+        icon: <SocialIcon id={s.id} className="h-4 w-4" />,
+        run: () => open(s.href),
+      })),
+      {
+        id: "cv",
+        group: "Files",
+        label: contact.cv.label,
+        detail: "PDF",
+        icon: <DownloadIcon className="h-4 w-4" />,
+        run: async () => {
+          // never navigate to a 404 if the CV hasn't been added yet
           try {
             const res = await fetch(contact.cv.href, { method: "HEAD", cache: "no-store" });
             const type = res.headers.get("content-type") ?? "";
@@ -105,14 +109,136 @@ function DownloadCV() {
             document.body.appendChild(a);
             a.click();
             a.remove();
+            setNotice("Downloading CV.");
           } catch {
-            setMissing(true);
+            setNotice("The CV will be available here soon. Email me and I'll send it right away.");
           }
-        }}
-      />
-      <p role="status" aria-live="polite" className="text-[0.92rem] text-muted">
-        {missing ? "My CV will be available here soon. Email me and I'll send it right away." : ""}
+        },
+      },
+    ],
+    [],
+  );
+
+  const filtered = actions.filter((a) => `${a.label} ${a.detail} ${a.group}`.toLowerCase().includes(query.trim().toLowerCase()));
+  const safeActive = Math.min(active, Math.max(0, filtered.length - 1));
+
+  // ⌘K / Ctrl+K focuses the palette
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        const el = input.current;
+        if (!el) return;
+        el.closest("section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        el.focus({ preventScroll: true });
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const optId = (i: number) => `${uid}-opt-${i}`;
+  let lastGroup = "";
+
+  return (
+    <div className="glass edge-light overflow-hidden rounded-[20px]">
+      <div className="flex h-14 items-center gap-3 border-b border-line px-4">
+        <SearchIcon className="h-4 w-4 shrink-0 text-muted" />
+        <label htmlFor={`${uid}-input`} className="sr-only">
+          Search contact actions
+        </label>
+        <input
+          ref={input}
+          id={`${uid}-input`}
+          role="combobox"
+          aria-expanded="true"
+          aria-controls={`${uid}-list`}
+          aria-activedescendant={filtered.length ? optId(safeActive) : undefined}
+          aria-autocomplete="list"
+          autoComplete="off"
+          spellCheck={false}
+          placeholder="Type a command or search…"
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setActive(0);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowDown") {
+              e.preventDefault();
+              setActive((safeActive + 1) % Math.max(1, filtered.length));
+            } else if (e.key === "ArrowUp") {
+              e.preventDefault();
+              setActive((safeActive - 1 + filtered.length) % Math.max(1, filtered.length));
+            } else if (e.key === "Enter" && filtered[safeActive]) {
+              e.preventDefault();
+              filtered[safeActive].run();
+            } else if (e.key === "Escape") {
+              setQuery("");
+            }
+          }}
+          className="h-full min-w-0 flex-1 bg-transparent text-[0.95rem] text-fg outline-none placeholder:text-dim focus-visible:outline-none"
+        />
+        <kbd className="mono rounded-md border border-line px-1.5 py-0.5 text-[0.66rem] text-muted">⌘K</kbd>
+      </div>
+
+      <ul id={`${uid}-list`} role="listbox" aria-label="Contact actions" className="max-h-[460px] overflow-y-auto p-2" data-lenis-prevent>
+        {filtered.length === 0 && <li className="px-3 py-8 text-center text-[0.9rem] text-muted">No matching actions.</li>}
+        {filtered.map((a, i) => {
+          const header = a.group !== lastGroup;
+          lastGroup = a.group;
+          const on = i === safeActive;
+          const isCopy = a.id === "copy" && copied;
+          return (
+            <li key={a.id} role="presentation">
+              {header && (
+                <p aria-hidden className="label px-3 pb-1.5 pt-3 !text-[0.62rem] first:pt-1">
+                  {a.group}
+                </p>
+              )}
+              <div
+                id={optId(i)}
+                role="option"
+                aria-selected={on}
+                onPointerMove={() => setActive(i)}
+                onClick={() => a.run()}
+                data-cursor-hover
+                className={`relative flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 transition-colors duration-200 ${
+                  on ? "bg-surface-2" : ""
+                }`}
+              >
+                {on && <span aria-hidden className="bg-accent absolute inset-y-2.5 left-0 w-[2px] rounded-full" />}
+                <span
+                  aria-hidden
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors duration-300 ${
+                    isCopy ? "border-orchid/60 text-orchid" : on ? "border-line-strong text-fg" : "border-line text-muted"
+                  }`}
+                >
+                  {isCopy ? <CheckIcon className="check-pop h-4 w-4" /> : a.icon}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[0.92rem] text-fg">{isCopy ? "Copied to clipboard" : a.label}</span>
+                  <span className="mono block truncate text-[0.7rem] text-muted">{a.detail}</span>
+                </span>
+                <span aria-hidden className={`mono text-[0.7rem] text-muted transition-opacity ${on ? "opacity-100" : "opacity-0"}`}>
+                  ↵
+                </span>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+
+      <div className="flex items-center justify-between gap-3 border-t border-line px-4 py-2.5 mono text-[0.64rem] text-dim">
+        <span>↑↓ navigate · ↵ run</span>
+        <span>{person.location}</span>
+      </div>
+      <p role="status" aria-live="polite" className="sr-only">
+        {notice}
       </p>
+      {notice && !notice.startsWith("Email") && !notice.startsWith("Downloading") && (
+        <p className="border-t border-line px-4 py-3 text-[0.85rem] text-muted">{notice}</p>
+      )}
     </div>
   );
 }
@@ -124,73 +250,51 @@ export default function Contact() {
     () => {
       const mm = gsap.matchMedia();
       mm.add(MQ.motion, () => {
-        gsap.from("[data-channel]", {
-          y: 30,
+        gsap.from("[data-rise]", {
+          y: 50,
           opacity: 0,
-          duration: 1.2,
-          stagger: 0.08,
-          scrollTrigger: { trigger: "[data-channels]", start: "top 85%", once: true },
+          duration: 1.3,
+          stagger: 0.1,
+          scrollTrigger: { trigger: "[data-contact-grid]", start: "top 82%", once: true },
         });
       });
     },
     { scope: root },
   );
 
-  const links = [
-    { label: "WhatsApp", value: contact.whatsapp.label, href: contact.whatsapp.href },
-    { label: "LinkedIn", value: person.name, href: contact.linkedin.href },
-    { label: "GitHub", value: "Sumayyafazalhussain", href: contact.github.href },
-  ];
+  const accentAt = contact.headline.lastIndexOf(contact.headlineAccent);
 
   return (
-    <section ref={root} id="contact" aria-labelledby="contact-title" className="relative px-5 pb-28 pt-28 md:px-10 md:pb-40 md:pt-40">
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-1/4 mx-auto h-[60vh] max-w-[1200px] bg-[radial-gradient(closest-side,rgb(199_91_120/0.16),rgb(199_91_120/0.056)_45%,transparent)]" />
-      <div className="relative mx-auto max-w-[1680px]">
-        <SectionHeader index={7} label="Contact" />
-
+    <section ref={root} id="contact" aria-labelledby="contact-title" className="relative overflow-hidden px-5 py-28 md:px-8 md:py-40">
+      <div aria-hidden className="pointer-events-none absolute left-1/2 top-0 h-[60%] w-[90%] -translate-x-1/2 bg-[radial-gradient(50%_50%_at_50%_0%,rgb(183_148_246/0.1),transparent)]" />
+      <div className="relative mx-auto max-w-[1440px]">
+        <p className="label flex items-center gap-3">
+          <span className="text-fg">07</span>
+          <span aria-hidden className="h-px w-8 bg-line-strong" />
+          <span>Contact</span>
+        </p>
         <RevealHeading
           id="contact-title"
-          variant="scale"
-          segments={contact.headline}
-          className="mt-14 font-display text-[clamp(3.2rem,10.5vw,12.5rem)] font-extrabold leading-[0.9] tracking-[-0.055em] text-ivory md:mt-20"
+          segments={[
+            { text: contact.headline.slice(0, accentAt) },
+            { text: contact.headlineAccent, accent: true },
+          ]}
+          className="mt-6 max-w-[14ch] text-[clamp(2.9rem,8vw,7.5rem)] font-semibold leading-[0.95] tracking-[-0.055em] text-fg"
         />
 
-        <Reveal shape="circle" duration={1.9} className="mt-20 grid gap-16 md:mt-32 lg:grid-cols-12 lg:gap-6">
-          <div data-channels className="lg:col-span-5">
-            <p data-channel className="eyebrow">Email</p>
-            <div data-channel className="mt-4">
-              <CopyEmail />
-            </div>
-
-            <ul className="mt-14 border-t border-line">
-              {links.map((l) => (
-                <li key={l.label} data-channel className="border-b border-line">
-                  <a
-                    href={l.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group flex items-center justify-between gap-6 py-6 transition-colors duration-500 hover:text-rose"
-                  >
-                    <span className="eyebrow transition-colors duration-500 group-hover:text-rose">{l.label}</span>
-                    <span className="flex items-center gap-3 text-lg text-ivory transition-colors duration-500 group-hover:text-rose">
-                      <span className="link-underline">{l.value}</span>
-                      <ArrowOut />
-                    </span>
-                    <span className="sr-only">(opens in a new tab)</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-
-            <div data-channel className="mt-12">
-              <DownloadCV />
+        <div data-contact-grid className="mt-16 grid gap-6 md:mt-24 lg:grid-cols-12 lg:gap-8">
+          <div data-rise className="lg:col-span-5">
+            <p className="mb-4 text-[1.02rem] text-muted">Pick a channel, or press ⌘K anywhere.</p>
+            <CommandPalette />
+          </div>
+          <div data-rise className="glass rounded-[20px] p-6 md:p-10 lg:col-span-7">
+            <p className="label">new inquiry</p>
+            <p className="mt-3 text-[1.35rem] font-semibold tracking-[-0.03em] text-fg">Tell me about your project.</p>
+            <div className="mt-8">
+              <ContactForm />
             </div>
           </div>
-
-          <div className="lg:col-span-6 lg:col-start-7">
-            <ContactForm />
-          </div>
-        </Reveal>
+        </div>
       </div>
     </section>
   );

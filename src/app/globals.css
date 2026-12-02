@@ -450,3 +450,12 @@ html.has-liquid-cursor input[type="checkbox"] {
   white-space: nowrap;
   border: 0;
 }
+
+/* copy-success tick */
+.check-pop {
+  animation: check-pop 0.5s var(--ease-silk) both;
+}
+@keyframes check-pop {
+  from { transform: scale(0.3) rotate(-20deg); opacity: 0; }
+  to { transform: scale(1) rotate(0); opacity: 1; }
+}
