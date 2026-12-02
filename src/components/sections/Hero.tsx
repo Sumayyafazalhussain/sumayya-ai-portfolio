@@ -213,18 +213,24 @@ export default function Hero() {
 
 /** Pointer-reactive gradient shimmer across the name (runs after the intro). */
 function shimmer(el: HTMLElement) {
+  const p = { x: -30, y: 50 };
+  const apply = () => {
+    el.style.setProperty("--sx", p.x + "%");
+    el.style.setProperty("--sy", p.y + "%");
+  };
   if (!window.matchMedia(MQ.fine).matches) {
-    gsap.fromTo(el, { "--sx": "-30%" }, { "--sx": "130%", duration: 2.4, ease: "power2.inOut" });
+    gsap.fromTo(p, { x: -30 }, { x: 130, duration: 2.4, ease: "power2.inOut", onUpdate: apply });
     return () => {};
   }
-  const xTo = gsap.quickTo(el, "--sx", { duration: 0.9, ease: "power3.out" });
-  const yTo = gsap.quickTo(el, "--sy", { duration: 0.9, ease: "power3.out" });
-  gsap.set(el, { "--sx": "-30%", "--sy": "50%" });
-  gsap.to(el, { "--sx": "120%", duration: 2.2, ease: "power2.inOut" });
+  const xTo = gsap.quickTo(p, "x", { duration: 0.9, ease: "power3.out", onUpdate: apply });
+  const yTo = gsap.quickTo(p, "y", { duration: 0.9, ease: "power3.out", onUpdate: apply });
+  apply();
+  // one sweep after the intro, then the light follows the pointer
+  gsap.to(p, { x: 120, duration: 2.2, ease: "power2.inOut", onUpdate: apply });
   const move = (e: PointerEvent) => {
     const r = el.getBoundingClientRect();
-    xTo(`${((e.clientX - r.left) / r.width) * 100}%`);
-    yTo(`${((e.clientY - r.top) / r.height) * 100}%`);
+    xTo(((e.clientX - r.left) / r.width) * 100);
+    yTo(((e.clientY - r.top) / r.height) * 100);
   };
   window.addEventListener("pointermove", move, { passive: true });
   return () => window.removeEventListener("pointermove", move);

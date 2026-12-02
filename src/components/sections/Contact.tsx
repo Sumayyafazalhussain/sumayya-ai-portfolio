@@ -34,7 +34,12 @@ async function copyText(text: string) {
   }
 }
 
-const open = (href: string) => window.open(href, "_blank", "noopener,noreferrer");
+const open = (href: string) => {
+  window.open(href, "_blank", "noopener,noreferrer");
+};
+
+/** copy-success reset timer (module scope: not render state) */
+let copyTimer: ReturnType<typeof setTimeout> | undefined;
 
 /**
  * ⌘K-style command palette: a combobox that filters actions; ↑/↓ to move, Enter to run.
@@ -47,7 +52,6 @@ function CommandPalette() {
   const [active, setActive] = useState(0);
   const [copied, setCopied] = useState(false);
   const [notice, setNotice] = useState("");
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const actions: Action[] = useMemo(
     () => [
@@ -61,8 +65,8 @@ function CommandPalette() {
           await copyText(contact.email);
           setCopied(true);
           setNotice("Email address copied to clipboard.");
-          clearTimeout(timer.current);
-          timer.current = setTimeout(() => setCopied(false), 2400);
+          clearTimeout(copyTimer);
+          copyTimer = setTimeout(() => setCopied(false), 2400);
         },
       },
       {
