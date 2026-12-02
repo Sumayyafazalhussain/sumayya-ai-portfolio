@@ -4,9 +4,8 @@ import { useRef } from "react";
 import { gsap, useGSAP, MQ } from "@/lib/gsap";
 import { education } from "@/data/education";
 import SectionHeader from "@/components/ui/SectionHeader";
-import RevealHeading from "@/components/animations/RevealHeading";
-import Reveal from "@/components/animations/Reveal";
 
+/** Minimal credential cards; the verified seal draws itself and the tick lands as each card arrives. */
 export default function Education() {
   const root = useRef<HTMLElement>(null);
 
@@ -14,15 +13,14 @@ export default function Education() {
     () => {
       const mm = gsap.matchMedia();
       mm.add(MQ.motion, () => {
-        gsap.utils.toArray<HTMLElement>("[data-edu]").forEach((row, i) => {
-          const tl = gsap.timeline({ scrollTrigger: { trigger: row, start: "top 88%", once: true } });
-          tl.from(row.querySelector("[data-edu-line]"), { scaleX: 0, duration: 1.4, ease: "expo.inOut" }, i * 0.04)
-            .fromTo(
-              row.querySelector("[data-edu-body]"),
-              { clipPath: "inset(0% 100% 0% 0%)" },
-              { clipPath: "inset(0% 0% 0% 0%)", duration: 1.5, ease: "expo.inOut", clearProps: "clipPath" },
-              0.15 + i * 0.04,
-            );
+        gsap.utils.toArray<HTMLElement>("[data-cred]").forEach((card, i) => {
+          const tl = gsap.timeline({ scrollTrigger: { trigger: card, start: "top 82%", once: true }, delay: i * 0.12 });
+          tl.from(card, { y: 40, opacity: 0, duration: 1.1 })
+            .fromTo(card.querySelector("[data-seal-ring]"), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.1, ease: "power2.inOut" }, 0.2)
+            .fromTo(card.querySelector("[data-seal-tick]"), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.5, ease: "power3.out" }, 1.05)
+            .fromTo(card.querySelector("[data-seal]"), { scale: 0.8, rotate: -40 }, { scale: 1, rotate: 0, duration: 1.3, ease: "expo.out" }, 0.2)
+            .from(card.querySelector("[data-verified]"), { opacity: 0, x: -8, duration: 0.6 }, 1.2)
+            .fromTo(card.querySelector("[data-shine]"), { xPercent: -120 }, { xPercent: 220, duration: 1.2, ease: "power2.inOut" }, 1.1);
         });
       });
     },
@@ -30,40 +28,63 @@ export default function Education() {
   );
 
   return (
-    <section ref={root} id="education" aria-labelledby="education-title" className="relative px-5 py-28 md:px-10 md:py-40">
-      <div className="mx-auto max-w-[1680px]">
-        <SectionHeader index={6} label="Education" />
-        <Reveal shape="right" className="mt-12 md:mt-16">
-          <RevealHeading
-            id="education-title"
-            segments={[{ text: "Education " }, { text: "&", accent: true }, { text: " Certifications" }]}
-            className="font-display text-[clamp(2.6rem,7.4vw,8rem)] font-extrabold leading-[0.95] tracking-[-0.05em] text-ivory"
-          />
-        </Reveal>
+    <section ref={root} id="education" aria-labelledby="education-title" className="relative px-5 py-28 md:px-8 md:py-36">
+      <div className="mx-auto max-w-[1440px]">
+        <SectionHeader index={6} label="Education & Certification" id="education-title" title="Credentials." />
 
-        <ul className="mt-16 md:mt-24">
+        <ul className="mt-14 grid gap-4 md:mt-20 md:grid-cols-2">
           {education.map((e, i) => (
-            <li key={e.title} data-edu className="group relative">
-              <span data-edu-line aria-hidden className="block h-px origin-left bg-line transition-colors duration-700 group-hover:bg-gold/50" />
-              <div data-edu-body className="grid grid-cols-[2.5rem_1fr] gap-x-4 gap-y-2 py-8 md:grid-cols-12 md:items-baseline md:gap-6 md:py-10">
-                <span aria-hidden className="font-serif text-lg italic text-gold md:col-span-1">
-                  {String(i + 1).padStart(2, "0")}
+            <li key={e.title} data-cred className="glass group relative overflow-hidden rounded-2xl p-6 md:p-8">
+              <span
+                aria-hidden
+                data-shine
+                className="pointer-events-none absolute inset-y-0 left-0 w-1/3 -translate-x-[120%] bg-[linear-gradient(100deg,transparent,rgb(183_148_246/0.08),transparent)]"
+              />
+              <div className="flex items-start justify-between gap-6">
+                <span className="mono text-[0.72rem] text-muted">
+                  {String(i + 1).padStart(2, "0")} · {e.kind.toLowerCase()}
                 </span>
-                <div className="md:col-span-6">
-                  <h3 className="font-display text-[clamp(1.4rem,2.4vw,2.3rem)] font-semibold leading-[1.1] tracking-[-0.03em] text-ivory transition-transform duration-700 ease-[var(--ease-silk)] md:group-hover:translate-x-3">
-                    {e.title}
-                  </h3>
-                  {e.detail && <p className="mt-2 text-muted">{e.detail}</p>}
-                </div>
-                <p className="col-start-2 text-muted md:col-span-3 md:col-start-8">{e.org}</p>
-                <p className="col-start-2 text-ivory/80 md:col-span-2 md:col-start-11 md:text-right">
-                  {e.period && <span className="font-serif text-lg italic">{e.period}</span>}
-                </p>
+                <svg data-seal aria-hidden viewBox="0 0 48 48" className="h-12 w-12 shrink-0">
+                  <defs>
+                    <linearGradient id={`seal-${i}`} x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0" stopColor="#F59AC2" />
+                      <stop offset="1" stopColor="#B794F6" />
+                    </linearGradient>
+                  </defs>
+                  {/* scalloped verification seal */}
+                  <path
+                    data-seal-ring
+                    pathLength={1}
+                    strokeDasharray="1 1"
+                    d="M24 3.5l4.1 3 5-.7 2 4.6 4.6 2-.7 5 3 4.1-3 4.1.7 5-4.6 2-2 4.6-5-.7-4.1 3-4.1-3-5 .7-2-4.6-4.6-2 .7-5-3-4.1 3-4.1-.7-5 4.6-2 2-4.6 5 .7z"
+                    fill="none"
+                    stroke={`url(#seal-${i})`}
+                    strokeWidth="1.4"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    data-seal-tick
+                    pathLength={1}
+                    strokeDasharray="1 1"
+                    d="M16.5 24.5l5 5 10-11"
+                    fill="none"
+                    stroke="#EDEDEF"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
               </div>
+              <h3 className="mt-10 max-w-[22ch] text-[clamp(1.4rem,2.4vw,2rem)] font-semibold leading-[1.12] tracking-[-0.035em] text-fg">
+                {e.title}
+              </h3>
+              <p data-verified className="mono mt-5 inline-flex items-center gap-2 text-[0.72rem] text-muted">
+                <span className="h-1.5 w-1.5 rounded-full bg-orchid" />
+                verified {e.kind === "Degree" ? "degree" : "certification"}
+              </p>
             </li>
           ))}
         </ul>
-        <div aria-hidden className="h-px bg-line" />
       </div>
     </section>
   );

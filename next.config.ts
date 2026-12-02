@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
     qualities: [75, 90],
   },
   turbopack: {
+    // pin the workspace root (a stray lockfile in the user folder would otherwise be picked up)
+    root: process.cwd(),
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],

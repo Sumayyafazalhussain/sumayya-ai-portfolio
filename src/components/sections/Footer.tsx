@@ -1,63 +1,121 @@
 "use client";
 
-import { contact, footer, person } from "@/data/site";
+import { useRef } from "react";
+import { gsap, useGSAP, MQ } from "@/lib/gsap";
+import { contact, footer, nav, person, socials, type SocialId } from "@/data/site";
 import { scrollToTarget } from "@/lib/scroll";
+import { ArrowUpIcon, SocialIcon } from "@/components/ui/Icons";
+import Logo from "@/components/ui/Logo";
+import { scrollLinkProps } from "@/components/ui/scrollLink";
 
-/**
- * Curtain footer: the page scrolls away to reveal it from underneath.
- * The wrapper's clip-path confines the fixed footer to the wrapper's box — no JS needed.
- */
+const channels: { id: SocialId; label: string; href: string; external: boolean }[] = [
+  ...socials.map((s) => ({ id: s.id as SocialId, label: s.label, href: s.href, external: true })),
+  { id: "email", label: "Email", href: `mailto:${contact.email}`, external: false },
+  { id: "whatsapp", label: "WhatsApp", href: contact.whatsapp.href, external: true },
+];
+
+/** Footer: a giant outlined monogram that fills with the accent light as you reach the end. */
 export default function Footer() {
-  const toTop = () => {
-    scrollToTarget(0);
-    document.getElementById("main")?.focus({ preventScroll: true });
-  };
+  const root = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add(MQ.motion, () => {
+        gsap.fromTo(
+          "[data-fill]",
+          { clipPath: "inset(100% 0% 0% 0%)" },
+          {
+            clipPath: "inset(0% 0% 0% 0%)",
+            ease: "none",
+            scrollTrigger: { trigger: "[data-mono]", start: "top 95%", end: "bottom bottom", scrub: 0.5 },
+          },
+        );
+        gsap.from("[data-mono]", {
+          yPercent: 18,
+          ease: "none",
+          scrollTrigger: { trigger: root.current, start: "top bottom", end: "bottom bottom", scrub: true },
+        });
+      });
+    },
+    { scope: root },
+  );
 
   return (
-    <div className="relative h-[min(92svh,680px)] [clip-path:polygon(0%_0,100%_0%,100%_100%,0_100%)]">
-      <footer className="fixed bottom-0 left-0 flex h-[min(92svh,680px)] w-full flex-col justify-between overflow-hidden bg-surface px-5 pb-8 pt-16 md:px-10 md:pb-10">
-        <div aria-hidden className="pointer-events-none absolute -bottom-1/2 left-1/2 h-full w-[80%] -translate-x-1/2 bg-[radial-gradient(closest-side,rgb(199_91_120/0.24),rgb(199_91_120/0.084)_45%,transparent)]" />
+    <footer ref={root} className="relative overflow-hidden border-t border-line">
+      <div className="mx-auto max-w-[1440px] px-5 pt-16 md:px-8 md:pt-20">
+        <div className="flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
+          <div>
+            <Logo />
+            <p className="mt-4 max-w-[34ch] text-[0.95rem] text-muted">
+              {person.name}. AI Engineer & Full-Stack Developer, {person.location}.
+            </p>
+          </div>
 
-        <div className="relative mx-auto flex w-full max-w-[1680px] items-start justify-between gap-8">
-          <nav aria-label="Social" className="flex flex-col gap-3">
-            {[contact.github, contact.linkedin].map((l) => (
-              <a
-                key={l.label}
-                href={l.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="link-underline w-fit font-display text-[clamp(1.6rem,3vw,2.6rem)] font-semibold tracking-[-0.035em] text-ivory transition-colors hover:text-rose"
-              >
-                {l.label}
-                <span className="sr-only"> (opens in a new tab)</span>
-              </a>
-            ))}
+          <nav aria-label="Footer">
+            <ul className="grid grid-cols-2 gap-x-10 gap-y-2 text-[0.92rem] sm:grid-cols-3">
+              {nav.map((n) => (
+                <li key={n.id}>
+                  <a href={`#${n.id}`} {...scrollLinkProps(`#${n.id}`)} className="link-underline text-muted hover:text-fg">
+                    {n.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
           </nav>
-          <button
-            type="button"
-            onClick={toTop}
-            className="group flex flex-col items-center gap-3 text-[0.78rem] uppercase tracking-[0.2em] text-muted transition-colors hover:text-ivory"
+
+          <div className="flex flex-col items-start gap-5 md:items-end">
+            <ul className="flex flex-wrap gap-2" aria-label="Contact and social links">
+              {channels.map((c) => (
+                <li key={c.id}>
+                  <a
+                    href={c.href}
+                    aria-label={c.external ? `${c.label} (opens in a new tab)` : c.label}
+                    {...(c.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                    className="group flex h-10 w-10 items-center justify-center rounded-full border border-line text-muted transition-colors duration-300 hover:border-orchid/50 hover:text-fg"
+                  >
+                    <SocialIcon id={c.id} className="h-4 w-4 transition-transform duration-500 group-hover:-translate-y-0.5" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <button
+              type="button"
+              onClick={() => {
+                scrollToTarget(0);
+                document.getElementById("main")?.focus({ preventScroll: true });
+              }}
+              className="group inline-flex items-center gap-2 text-[0.88rem] text-muted transition-colors hover:text-fg"
+            >
+              <span className="link-underline">Back to top</span>
+              <span className="flex h-8 w-8 items-center justify-center rounded-full border border-line transition-colors group-hover:border-orchid/50">
+                <ArrowUpIcon className="h-3.5 w-3.5 transition-transform duration-500 group-hover:-translate-y-0.5" />
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* giant monogram: outline, with a gradient fill that rises on scroll */}
+      <div aria-hidden className="relative mt-10 select-none overflow-hidden">
+        <div data-mono className="relative mx-auto max-w-[1440px] px-3 leading-[0.8]">
+          <p className="text-center text-[31vw] font-bold tracking-[-0.04em] text-transparent [-webkit-text-stroke:1px_var(--color-line-strong)] xl:text-[27rem]">
+            {person.monogram}
+          </p>
+          <p
+            data-fill
+            className="text-accent absolute inset-0 px-3 text-center text-[31vw] font-bold tracking-[-0.04em] xl:text-[27rem]"
+            style={{ clipPath: "inset(0% 0% 0% 0%)" }}
           >
-            <span className="flex h-16 w-16 items-center justify-center rounded-full border border-ivory/20 transition-all duration-700 ease-[var(--ease-silk)] group-hover:border-rose group-hover:bg-rose group-hover:text-bg md:h-20 md:w-20">
-              <svg aria-hidden viewBox="0 0 16 16" className="h-4 w-4 transition-transform duration-500 group-hover:-translate-y-0.5">
-                <path d="M8 14V2M3 7l5-5 5 5" fill="none" stroke="currentColor" strokeWidth="1.4" />
-              </svg>
-            </span>
-            Back to top
-          </button>
+            {person.monogram}
+          </p>
         </div>
+      </div>
 
-        <p
-          aria-hidden
-          className="relative select-none text-center font-display text-[clamp(10rem,42vw,40rem)] font-extrabold leading-[0.72] tracking-[-0.08em] text-transparent [-webkit-text-stroke:1px_rgb(205_174_122/0.5)]"
-        >
-          {person.monogram}
-        </p>
-
-        <div className="relative mx-auto flex w-full max-w-[1680px] flex-wrap items-center justify-between gap-4 border-t border-line pt-6 text-[0.88rem] text-muted">
-          <p>{footer.copyright}</p>
-        </div>
-      </footer>
-    </div>
+      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-6 md:px-8">
+        <p className="text-[0.85rem] text-muted">{footer.copyright}</p>
+        <p className="mono text-[0.7rem] text-dim">built with Next.js</p>
+      </div>
+    </footer>
   );
 }

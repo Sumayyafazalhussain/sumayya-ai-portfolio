@@ -1,4 +1,4 @@
-/** Minimal raw-WebGL helpers for the lightweight effects (preloader, logo, cursor, photo, covers). */
+/** Minimal raw-WebGL helpers for the lightweight effects (cursor, embedding cloud). */
 
 export type GL = WebGLRenderingContext | WebGL2RenderingContext;
 
@@ -118,57 +118,6 @@ export function attribute(gl: GL, program: WebGLProgram, name: string, data: Flo
 export function rgb(hex: string): [number, number, number] {
   const n = parseInt(hex.replace("#", ""), 16);
   return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
-}
-
-export const PALETTE = {
-  bg: rgb("#0E0A0C"),
-  surface: rgb("#171114"),
-  rose: rgb("#E9A3B4"),
-  glow: rgb("#C75B78"),
-  gold: rgb("#CDAE7A"),
-  ivory: rgb("#F5ECEA"),
-};
-
-/**
- * Samples the filled pixels of `text` drawn in `font` and returns normalised points
- * (x,y in -1..1 space, aspect preserved; y up). Used for the particle monogram.
- */
-export function sampleText(text: string, font: string, count: number, resolution = 360) {
-  const c = document.createElement("canvas");
-  const ctx = c.getContext("2d", { willReadFrequently: true })!;
-  c.width = resolution * 2;
-  c.height = resolution;
-  ctx.fillStyle = "#fff";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.font = font.replace("{size}", `${Math.round(resolution * 0.82)}px`);
-  ctx.fillText(text, c.width / 2, c.height / 2 + resolution * 0.04);
-  const { data } = ctx.getImageData(0, 0, c.width, c.height);
-  const filled: number[] = [];
-  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-  for (let y = 0; y < c.height; y += 2) {
-    for (let x = 0; x < c.width; x += 2) {
-      if (data[(y * c.width + x) * 4 + 3] > 140) {
-        filled.push(x, y);
-        if (x < minX) minX = x;
-        if (x > maxX) maxX = x;
-        if (y < minY) minY = y;
-        if (y > maxY) maxY = y;
-      }
-    }
-  }
-  const cx = (minX + maxX) / 2;
-  const cy = (minY + maxY) / 2;
-  const scale = Math.max(maxX - minX, maxY - minY) / 2 || 1;
-  const out = new Float32Array(count * 2);
-  const pts = filled.length / 2;
-  // deterministic low-discrepancy pick so the shape fills evenly
-  for (let i = 0; i < count; i++) {
-    const k = Math.floor(((i * 0.6180339887) % 1) * pts) * 2;
-    out[i * 2] = (filled[k] - cx + (Math.random() - 0.5) * 2) / scale;
-    out[i * 2 + 1] = -(filled[k + 1] - cy + (Math.random() - 0.5) * 2) / scale;
-  }
-  return { points: out, aspect: (maxX - minX) / Math.max(1, maxY - minY) };
 }
 
 /** Runs `frame` on requestAnimationFrame only while `el` is on screen and the tab is visible. */
