@@ -43,6 +43,48 @@ export function createProgram(gl: GL, vs: string, fs: string) {
   return p;
 }
 
+/**
+ * Non-blocking program creation. With KHR_parallel_shader_compile the driver compiles on a
+ * background thread and we poll for completion each frame, so the main thread never stalls.
+ */
+export function createProgramAsync(gl: GL, vs: string, fs: string): Promise<WebGLProgram> {
+  const ext = gl.getExtension("KHR_parallel_shader_compile") as { COMPLETION_STATUS_KHR: number } | null;
+  const p = gl.createProgram()!;
+  const v = gl.createShader(gl.VERTEX_SHADER)!;
+  const f = gl.createShader(gl.FRAGMENT_SHADER)!;
+  gl.shaderSource(v, vs);
+  gl.shaderSource(f, fs);
+  gl.compileShader(v);
+  gl.compileShader(f);
+  gl.attachShader(p, v);
+  gl.attachShader(p, f);
+  gl.linkProgram(p);
+
+  const finish = () => {
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+      const log = gl.getShaderInfoLog(v) || gl.getShaderInfoLog(f) || gl.getProgramInfoLog(p);
+      throw new Error("Program link error: " + log);
+    }
+    gl.deleteShader(v);
+    gl.deleteShader(f);
+    return p;
+  };
+
+  if (!ext) return new Promise((resolve, reject) => setTimeout(() => {
+    try { resolve(finish()); } catch (e) { reject(e); }
+  }, 0));
+
+  return new Promise((resolve, reject) => {
+    const check = () => {
+      if (gl.isContextLost()) return reject(new Error("context lost"));
+      if (gl.getProgramParameter(p, ext.COMPLETION_STATUS_KHR)) {
+        try { resolve(finish()); } catch (e) { reject(e); }
+      } else requestAnimationFrame(check);
+    };
+    requestAnimationFrame(check);
+  });
+}
+
 export function uniforms(gl: GL, program: WebGLProgram, names: string[]) {
   const out: Record<string, WebGLUniformLocation | null> = {};
   for (const n of names) out[n] = gl.getUniformLocation(program, n);

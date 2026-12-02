@@ -16,7 +16,7 @@ export default function Footer() {
   return (
     <div className="relative h-[min(92svh,680px)] [clip-path:polygon(0%_0,100%_0%,100%_100%,0_100%)]">
       <footer className="fixed bottom-0 left-0 flex h-[min(92svh,680px)] w-full flex-col justify-between overflow-hidden bg-surface px-5 pb-8 pt-16 md:px-10 md:pb-10">
-        <div aria-hidden className="pointer-events-none absolute -bottom-1/2 left-1/2 h-full w-[80%] -translate-x-1/2 rounded-full bg-glow/15 blur-[140px]" />
+        <div aria-hidden className="pointer-events-none absolute -bottom-1/2 left-1/2 h-full w-[80%] -translate-x-1/2 bg-[radial-gradient(closest-side,rgb(199_91_120/0.24),rgb(199_91_120/0.084)_45%,transparent)]" />
 
         <div className="relative mx-auto flex w-full max-w-[1680px] items-start justify-between gap-8">
           <nav aria-label="Social" className="flex flex-col gap-3">

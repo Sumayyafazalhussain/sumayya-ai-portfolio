@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { gsap } from "@/lib/gsap";
 import { markIntroDone } from "@/lib/intro";
 import { getMotionProfile } from "@/lib/device";
-import { attribute, createProgram, getGL, PALETTE, sampleText, uniforms } from "@/lib/gl";
+import { attribute, createProgramAsync, getGL, PALETTE, sampleText, uniforms } from "@/lib/gl";
 import { person } from "@/data/site";
 
 const VS = /* glsl */ `
@@ -116,7 +116,8 @@ export default function Preloader() {
         seeds[i * 4 + 3] = Math.pow(Math.random(), 2.2);
       }
 
-      const prog = createProgram(gl, VS, FS);
+      const prog = await createProgramAsync(gl, VS, FS);
+      if (disposed) return;
       gl.useProgram(prog);
       attribute(gl, prog, "a_target", points, 2);
       attribute(gl, prog, "a_seed", seeds, 4);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import { gsap, ScrollTrigger, useGSAP, MQ } from "@/lib/gsap";
@@ -22,6 +22,15 @@ const Arrow = () => (
 
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
+  const [scene, setScene] = useState(false);
+
+  // mount the WebGL backdrop once the browser is idle, so it never competes with hydration
+  useEffect(() => {
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+    const go = () => setScene(true);
+    if (w.requestIdleCallback) w.requestIdleCallback(go, { timeout: 1200 });
+    else setTimeout(go, 300);
+  }, []);
 
   useGSAP(
     () => {
@@ -145,7 +154,7 @@ export default function Hero() {
       aria-labelledby="hero-name"
       className="relative isolate flex min-h-[100svh] flex-col overflow-hidden pt-24 md:pt-28"
     >
-      <HeroScene />
+      {scene && <HeroScene />}
       {/* vignette keeps the type area calm */}
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_80%_at_20%_60%,rgb(14_10_12/0.9),transparent_60%)]" />
 
@@ -183,8 +192,8 @@ export default function Hero() {
               className="photo-host relative aspect-[4/5] w-full overflow-hidden rounded-t-full bg-[linear-gradient(180deg,#1d1418_0%,#140e11_70%,#0e0a0c_100%)] ring-1 ring-inset ring-gold/15"
             >
               {/* breathing deep-rose glow + rim light behind the portrait */}
-              <div aria-hidden className="breathe absolute inset-x-[-10%] top-[8%] h-[85%] rounded-full bg-[radial-gradient(closest-side,rgb(199_91_120/0.75),rgb(199_91_120/0.28)_55%,transparent)] blur-2xl" />
-              <div aria-hidden className="absolute inset-x-[18%] top-[2%] h-[60%] rounded-full bg-[radial-gradient(closest-side,rgb(233_163_180/0.35),transparent)] blur-3xl" />
+              <div aria-hidden className="breathe absolute inset-x-[-10%] top-[8%] h-[85%] rounded-full bg-[radial-gradient(closest-side,rgb(199_91_120/0.75),rgb(199_91_120/0.22)_50%,transparent_100%)]" />
+              <div aria-hidden className="absolute inset-x-[18%] top-[2%] h-[60%] rounded-full bg-[radial-gradient(closest-side,rgb(233_163_180/0.28),transparent)]" />
               <div data-arch-img className="absolute inset-0 origin-bottom [filter:drop-shadow(0_0_1px_rgb(233_163_180/0.7))_drop-shadow(0_0_14px_rgb(199_91_120/0.45))]">
                 <Image
                   data-photo

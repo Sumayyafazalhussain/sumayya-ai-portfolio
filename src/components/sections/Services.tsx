@@ -79,32 +79,28 @@ export default function Services() {
             >
               <article
                 data-card-inner
-                className="relative flex min-h-[min(72vh,640px)] origin-top flex-col overflow-hidden rounded-[28px] border border-line bg-surface p-7 will-change-transform md:rounded-[36px] md:p-12 lg:p-16"
+                className="relative flex min-h-[min(70vh,620px)] origin-top flex-col overflow-hidden rounded-[28px] border border-line bg-surface p-7 will-change-transform md:rounded-[36px] md:p-12 lg:p-16"
               >
                 <div
                   aria-hidden
-                  className="pointer-events-none absolute -right-[20%] -top-[30%] h-[80%] w-[60%] rounded-full bg-glow/10 blur-[100px]"
+                  className="pointer-events-none absolute -right-[20%] -top-[30%] h-[80%] w-[60%] bg-[radial-gradient(closest-side,rgb(199_91_120/0.16),rgb(199_91_120/0.056)_45%,transparent)]"
                 />
                 <div className="relative flex items-center gap-5" data-card-text>
                   <span className="font-serif text-xl italic text-gold md:text-2xl">({String(i + 1).padStart(2, "0")})</span>
                   <span aria-hidden className="h-px flex-1 bg-line" />
                 </div>
 
-                <div className="relative mt-10 grid flex-1 gap-10 md:mt-14 md:grid-cols-12 md:items-end">
-                  <div className="md:col-span-8">
-                    <h3
-                      data-card-text
-                      className="font-display text-[clamp(2.2rem,5.4vw,5.6rem)] font-bold leading-[0.95] tracking-[-0.045em] text-ivory"
-                    >
-                      {s.title}
-                    </h3>
-                    <p data-card-text className="mt-6 max-w-[42ch] text-lg leading-relaxed text-muted md:mt-8 md:text-xl">
-                      {s.description}
-                    </p>
-                  </div>
-                  <div className="flex justify-start md:col-span-4 md:justify-end">
-                    <ServiceIcon name={s.icon} className="h-32 w-32 md:h-48 md:w-48 lg:h-56 lg:w-56" />
-                  </div>
+                <h3
+                  data-card-text
+                  className="relative mt-8 max-w-[16ch] font-display text-[clamp(2.2rem,5.4vw,5.6rem)] font-bold leading-[0.95] tracking-[-0.045em] text-ivory md:mt-10"
+                >
+                  {s.title}
+                </h3>
+                <div className="relative mt-auto flex flex-col gap-10 pt-12 md:flex-row md:items-end md:justify-between">
+                  <p data-card-text className="max-w-[40ch] text-lg leading-relaxed text-muted md:text-xl">
+                    {s.description}
+                  </p>
+                  <ServiceIcon name={s.icon} className="h-28 w-28 shrink-0 self-end md:h-44 md:w-44 lg:h-52 lg:w-52" />
                 </div>
                 <div data-card-shade aria-hidden className="pointer-events-none absolute inset-0 bg-bg opacity-0" />
               </article>

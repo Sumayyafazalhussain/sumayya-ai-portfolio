@@ -1,14 +1,17 @@
 "use client";
 
 import { useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { AnimatePresence, motion } from "framer-motion";
 import { gsap, useGSAP, MQ } from "@/lib/gsap";
 import { contact, person } from "@/data/site";
 import SectionHeader from "@/components/ui/SectionHeader";
-import ContactForm from "@/components/ui/ContactForm";
 import MagneticButton from "@/components/ui/MagneticButton";
 import RevealHeading from "@/components/animations/RevealHeading";
 import Reveal from "@/components/animations/Reveal";
+
+// split into its own chunk (keeps zod out of the initial bundle); still server-rendered
+const ContactForm = dynamic(() => import("@/components/ui/ContactForm"));
 
 const ArrowOut = () => (
   <svg aria-hidden viewBox="0 0 16 16" className="h-3.5 w-3.5 shrink-0 transition-transform duration-500 ease-[var(--ease-silk)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5">
@@ -141,7 +144,7 @@ export default function Contact() {
 
   return (
     <section ref={root} id="contact" aria-labelledby="contact-title" className="relative px-5 pb-28 pt-28 md:px-10 md:pb-40 md:pt-40">
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-1/4 mx-auto h-[60vh] max-w-[1200px] rounded-full bg-glow/10 blur-[140px]" />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-1/4 mx-auto h-[60vh] max-w-[1200px] bg-[radial-gradient(closest-side,rgb(199_91_120/0.16),rgb(199_91_120/0.056)_45%,transparent)]" />
       <div className="relative mx-auto max-w-[1680px]">
         <SectionHeader index={7} label="Contact" />
 

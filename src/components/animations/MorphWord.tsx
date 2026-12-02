@@ -31,7 +31,20 @@ export function morphTimeline(root: Element | Element[] | NodeListOf<Element>, s
     gsap.set(to, { opacity: 0, filter: "blur(10px)", yPercent: 8 });
     tl.to(from, { opacity: 0, filter: "blur(10px)", yPercent: -8, duration: 0.7, ease: "power2.inOut" }, i * stagger)
       .to(to, { opacity: 1, filter: "blur(0px)", yPercent: 0, duration: 0.9, ease: "power3.out" }, i * stagger + 0.18)
-      .to(el, { width: toW, duration: 1, ease: "expo.inOut", onComplete: () => gsap.set(el, { clearProps: "width" }) }, i * stagger);
+      .to(
+        el,
+        {
+          width: toW,
+          duration: 1,
+          ease: "expo.inOut",
+          // drop the hidden Bricolage layer so it no longer reserves its (wider) width
+          onComplete: () => {
+            gsap.set(from, { display: "none" });
+            gsap.set(el, { clearProps: "width" });
+          },
+        },
+        i * stagger,
+      );
   });
   return tl;
 }

@@ -86,7 +86,7 @@ export default function Skills() {
                 {lead && (
                   <div
                     aria-hidden
-                    className="pointer-events-none absolute -bottom-1/3 -left-1/4 h-2/3 w-2/3 rounded-full bg-glow/12 blur-[90px]"
+                    className="pointer-events-none absolute -bottom-1/3 -left-1/4 h-2/3 w-2/3 bg-[radial-gradient(closest-side,rgb(199_91_120/0.2),rgb(199_91_120/0.07)_45%,transparent)]"
                   />
                 )}
                 <div className="relative flex items-start justify-between gap-6">

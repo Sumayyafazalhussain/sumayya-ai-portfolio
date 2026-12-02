@@ -214,7 +214,7 @@ export default function Navbar() {
             exit={reduce ? { opacity: 0 } : { clipPath: "circle(0% at calc(100% - 42px) 40px)" }}
             transition={{ duration: 0.8, ease: EASE }}
           >
-            <div aria-hidden className="pointer-events-none absolute -right-1/4 top-1/4 h-[70vmax] w-[70vmax] rounded-full bg-glow/15 blur-[120px]" />
+            <div aria-hidden className="pointer-events-none absolute -right-1/4 top-1/4 h-[70vmax] w-[70vmax] bg-[radial-gradient(closest-side,rgb(199_91_120/0.22),rgb(199_91_120/0.077)_45%,transparent)]" />
             <ul className="relative mt-28 flex flex-1 flex-col justify-center gap-1 px-6">
               {nav.map((item, i) => (
                 <li key={item.id} className="overflow-hidden">

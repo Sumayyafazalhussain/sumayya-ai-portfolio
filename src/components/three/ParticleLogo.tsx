@@ -3,8 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "@/lib/gsap";
 import { getMotionProfile } from "@/lib/device";
-import { attribute, createProgram, getGL, PALETTE, sampleText, uniforms } from "@/lib/gl";
-import { CURL, SIMPLEX3D } from "@/lib/glsl";
+import { attribute, createProgramAsync, getGL, PALETTE, sampleText, uniforms } from "@/lib/gl";
 import { scrollState } from "@/lib/scroll";
 import { person } from "@/data/site";
 
@@ -19,13 +18,25 @@ uniform vec2 u_scale;
 uniform float u_dpr;
 varying float v_heat;
 varying float v_seed;
-${SIMPLEX3D}
-${CURL}
+// Analytic curl of a sum-of-sines stream function: divergence-free, smoke-like, and
+// a handful of ALU ops instead of dozens of noise lookups (fast to compile and run).
+vec2 curl(vec2 p, float t){
+  vec2 v = vec2(0.0);
+  vec2 k1 = vec2(1.7, 2.3);  float a1 = dot(k1, p) + t * 0.9;
+  vec2 k2 = vec2(-2.9, 1.3); float a2 = dot(k2, p) - t * 1.3 + 1.7;
+  vec2 k3 = vec2(3.7, -4.1); float a3 = dot(k3, p) + t * 1.7 + 4.1;
+  vec2 k4 = vec2(-6.3, -5.2); float a4 = dot(k4, p) - t * 2.1 + 2.3;
+  v += cos(a1) * vec2(k1.y, -k1.x) * 0.55;
+  v += cos(a2) * vec2(k2.y, -k2.x) * 0.35;
+  v += cos(a3) * vec2(k3.y, -k3.x) * 0.16;
+  v += cos(a4) * vec2(k4.y, -k4.x) * 0.08;
+  return v * 0.32;
+}
 void main(){
   vec2 p = a_target;
   float d = u_disperse * (0.55 + a_seed.y * 0.9);
-  vec3 c = curlNoise(vec3(a_target * 1.4, u_time * 0.22 + a_seed.x * 3.0));
-  p += c.xy * d * 0.95;
+  vec2 c = curl(a_target * 1.2 + a_seed.xy * 0.6, u_time * 0.35 + a_seed.x * 6.0);
+  p += c * d * 0.95;
   p.y += d * d * (0.25 + a_seed.z * 0.6);          // dust lifts as it scatters
   p += vec2(sin(u_time * 1.3 + a_seed.x * 50.0), cos(u_time * 1.1 + a_seed.z * 40.0)) * 0.008;
   // scroll velocity: vertical smear + slight shear, varied per particle
@@ -88,10 +99,11 @@ export default function ParticleLogo() {
       const seeds = new Float32Array(count * 4).map(() => Math.random());
       let prog: WebGLProgram;
       try {
-        prog = createProgram(gl, VS, FS);
+        prog = await createProgramAsync(gl, VS, FS);
       } catch {
         return;
       }
+      if (disposed) return;
       gl.useProgram(prog);
       attribute(gl, prog, "a_target", points, 2);
       attribute(gl, prog, "a_seed", seeds, 4);

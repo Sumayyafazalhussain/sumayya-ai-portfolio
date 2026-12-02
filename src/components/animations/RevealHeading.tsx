@@ -48,9 +48,11 @@ export default function RevealHeading({ segments, as: Tag = "h2", className = ""
               split.chars,
               { yPercent: 110, opacity: 0, rotate: 8, ease: "power3.out", stagger: 0.02, duration: 0.5 },
               0,
-            )
-            .from(morphs, { yPercent: 60, opacity: 0, duration: 0.4 }, 0.45);
-          gsap.timeline({ scrollTrigger: { trigger: root, start: "top 40%", once: true } }).add(morphTimeline(morphs));
+            );
+          if (morphs.length) {
+            tl.from(morphs, { yPercent: 60, opacity: 0, duration: 0.4 }, 0.45);
+            gsap.timeline({ scrollTrigger: { trigger: root, start: "top 40%", once: true } }).add(morphTimeline(morphs));
+          }
           return () => split.revert();
         }
 
@@ -66,10 +68,14 @@ export default function RevealHeading({ segments, as: Tag = "h2", className = ""
           duration: 1.2,
           ease: "expo.out",
           stagger: { each: 0.028, from: "start" },
-        })
-          .from(morphs, { yPercent: 70, rotate: 10, opacity: 0, filter: "blur(14px)", duration: 1.2 }, 0.15)
-          .add(morphTimeline(morphs), "-=0.5")
-          .set(split.chars, { clearProps: "filter" });
+        });
+        if (morphs.length) {
+          tl.from(morphs, { yPercent: 70, rotate: 10, opacity: 0, filter: "blur(14px)", duration: 1.2 }, 0.15).add(
+            morphTimeline(morphs),
+            "-=0.5",
+          );
+        }
+        tl.set(split.chars, { clearProps: "filter" });
         return () => split.revert();
       });
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { EffectComposer, Bloom } from "@react-three/postprocessing";
 import * as THREE from "three";
@@ -103,9 +103,20 @@ const srgb = (hex: string) => {
   return c.setRGB(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255, THREE.LinearSRGBColorSpace);
 };
 
-function Blob({ detail, reduced }: { detail: number; reduced: boolean }) {
+function Blob({ detail, reduced, onReady }: { detail: number; reduced: boolean; onReady: () => void }) {
   const mesh = useRef<THREE.Mesh>(null);
-  const { viewport, size } = useThree();
+  const { viewport, size, gl, scene, camera } = useThree();
+
+  // compile shaders off the main thread (KHR_parallel_shader_compile) before the first frame
+  useEffect(() => {
+    let alive = true;
+    gl.compileAsync(scene, camera)
+      .catch(() => {})
+      .then(() => alive && onReady());
+    return () => {
+      alive = false;
+    };
+  }, [gl, scene, camera, onReady]);
   const smooth = useRef({ mx: 0, my: 0, morph: 0 });
   const material = useRef<THREE.ShaderMaterial>(null);
 
@@ -162,6 +173,8 @@ function Blob({ detail, reduced }: { detail: number; reduced: boolean }) {
 export default function HeroScene() {
   const wrap = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(true);
+  const [ready, setReady] = useState(false);
+  const onReady = useCallback(() => setReady(true), []);
   const [profile] = useState(getMotionProfile);
 
   useEffect(() => {
@@ -179,7 +192,7 @@ export default function HeroScene() {
     };
   }, []);
 
-  const frameloop = profile.reduced ? "demand" : active ? "always" : "never";
+  const frameloop = !ready ? "never" : profile.reduced ? "demand" : active ? "always" : "never";
 
   return (
     <div ref={wrap} className="absolute inset-0" aria-hidden>
@@ -187,12 +200,12 @@ export default function HeroScene() {
         flat
         linear
         frameloop={frameloop}
-        dpr={profile.lowPower ? [1, 1.25] : [1, 1.75]}
+        dpr={profile.lowPower ? [1, 1.25] : [1, 1.5]}
         camera={{ position: [0, 0, 6], fov: 32 }}
         gl={{ antialias: !profile.lowPower, alpha: false, powerPreference: "high-performance", stencil: false }}
         onCreated={({ gl }) => gl.setClearColor(srgb("#0E0A0C"), 1)}
       >
-        <Blob detail={profile.lowPower ? 20 : 56} reduced={profile.reduced} />
+        <Blob detail={profile.lowPower ? 20 : 56} reduced={profile.reduced} onReady={onReady} />
         {!profile.lowPower && (
           <EffectComposer multisampling={0}>
             <Bloom mipmapBlur intensity={0.85} luminanceThreshold={0.42} luminanceSmoothing={0.35} radius={0.75} />
