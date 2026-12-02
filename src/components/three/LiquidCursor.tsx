@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { bindQuad, createProgram, getGL, PALETTE, uniforms } from "@/lib/gl";
+import { bindQuad, createProgram, getGL, rgb, uniforms } from "@/lib/gl";
 
 const SIZE = 440; // CSS px of the canvas that travels with the cursor
 const TRAIL = 4;
@@ -23,7 +23,9 @@ uniform float u_round;         // head corner radius (px)
 uniform vec2 u_dir;            // unit velocity direction
 uniform float u_stretch;       // >= 1
 uniform vec3 u_color;
+uniform vec3 u_color2;
 uniform float u_alpha;
+uniform float u_ring;
 
 float sdRoundBox(vec2 p, vec2 b, float r){
   vec2 q = abs(p) - b + r;
@@ -44,8 +46,11 @@ void main(){
     float c = length(v_p - u_trail[i]) - u_trailR[i];
     dist = smin(dist, c, 16.0);
   }
-  float a = smoothstep(0.9, -0.9, dist) * u_alpha;
-  gl_FragColor = vec4(u_color * a, a);
+  float fill = smoothstep(0.9, -0.9, dist);
+  float ring = smoothstep(1.4, 0.2, abs(dist + 1.2));
+  float a = mix(fill * 0.95, max(ring, fill * 0.08), u_ring) * u_alpha;
+  vec3 col = mix(u_color, u_color2, clamp(v_p.x / (u_box.x * 2.2) + 0.5, 0.0, 1.0));
+  gl_FragColor = vec4(col * a, a);
 }
 `;
 
@@ -79,9 +84,10 @@ export default function LiquidCursor() {
     gl.viewport(0, 0, cv.width, cv.height);
     gl.useProgram(prog);
     bindQuad(gl, prog);
-    const u = uniforms(gl, prog, ["u_half", "u_trail", "u_trailR", "u_box", "u_round", "u_dir", "u_stretch", "u_color", "u_alpha"]);
+    const u = uniforms(gl, prog, ["u_half", "u_trail", "u_trailR", "u_box", "u_round", "u_dir", "u_stretch", "u_color", "u_color2", "u_alpha", "u_ring"]);
     gl.uniform1f(u.u_half, SIZE / 2);
-    gl.uniform3fv(u.u_color, PALETTE.rose);
+    gl.uniform3fv(u.u_color, rgb("#F59AC2"));
+    gl.uniform3fv(u.u_color2, rgb("#B794F6"));
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
@@ -90,11 +96,12 @@ export default function LiquidCursor() {
     const trail = Array.from({ length: TRAIL }, () => ({ x: -200, y: -200 }));
     const trailBuf = new Float32Array(TRAIL * 2);
     const trailR = new Float32Array(TRAIL);
-    const box = { w: 9, h: 9, r: 9 };
-    const target = { w: 9, h: 9, r: 9 };
+    const box = { w: 6, h: 6, r: 6 };
+    const target = { w: 6, h: 6, r: 6 };
     let dir = { x: 1, y: 0 };
     let stretch = 1;
     let alpha = 0;
+    let ring = 0;
     let targetAlpha = 0;
     let pressed = false;
     let mode: Mode = { kind: "dot" };
@@ -115,7 +122,7 @@ export default function LiquidCursor() {
         lab.dataset.on = "1";
       } else {
         lab.dataset.on = "";
-        const r = m.kind === "hover" ? 30 : m.kind === "text" ? 3 : 9;
+        const r = m.kind === "hover" ? 28 : m.kind === "text" ? 2.5 : 6;
         target.w = target.h = target.r = r;
       }
     };
@@ -192,6 +199,8 @@ export default function LiquidCursor() {
       box.h += (target.h * press - box.h) * 0.16;
       box.r += (target.r * press - box.r) * 0.16;
       alpha += (targetAlpha - alpha) * 0.14;
+      const targetRing = mode.kind === "hover" ? 1 : 0;
+      ring += (targetRing - ring) * 0.18;
 
       let prev = head;
       const factors = [0.42, 0.36, 0.3, 0.25];
@@ -229,12 +238,14 @@ export default function LiquidCursor() {
       gl.uniform2f(u.u_dir, dir.x, -dir.y);
       gl.uniform1f(u.u_stretch, stretch);
       gl.uniform1f(u.u_alpha, alpha);
+      gl.uniform1f(u.u_ring, ring);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
       const settling =
         moving > 0.05 ||
         Math.abs(box.w - target.w * (pressed ? 0.78 : 1)) > 0.05 ||
         Math.abs(alpha - targetAlpha) > 0.01 ||
+        Math.abs(ring - targetRing) > 0.01 ||
         Math.abs(stretch - targetStretch) > 0.005;
       idleFrames = settling ? 0 : idleFrames + 1;
       if (idleFrames < 3) raf = requestAnimationFrame(frame);
@@ -273,13 +284,13 @@ export default function LiquidCursor() {
     <div aria-hidden className="pointer-events-none fixed inset-0 z-[120]">
       <canvas
         ref={canvas}
-        className="absolute left-0 top-0 mix-blend-difference will-change-transform"
+        className="absolute left-0 top-0 will-change-transform"
         style={{ width: SIZE, height: SIZE, transform: "translate3d(-999px,-999px,0)" }}
       />
       <div
         ref={labelEl}
         data-on=""
-        className="absolute left-0 top-0 flex h-11 items-center justify-center rounded-full bg-rose text-[0.82rem] font-medium tracking-[0.02em] text-bg opacity-0 transition-[opacity,scale] duration-300 ease-[var(--ease-silk)] [scale:0.4] data-[on=1]:opacity-100 data-[on=1]:[scale:1]"
+        className="absolute left-0 top-0 flex h-11 items-center justify-center rounded-full bg-accent text-[0.8rem] font-medium tracking-[0.01em] text-bg shadow-[0_8px_30px_-6px_rgb(183_148_246/0.6)] opacity-0 transition-[opacity,scale] duration-300 ease-[var(--ease-silk)] [scale:0.4] data-[on=1]:opacity-100 data-[on=1]:[scale:1]"
       >
         <span ref={labelText} className="whitespace-nowrap px-5" />
       </div>
