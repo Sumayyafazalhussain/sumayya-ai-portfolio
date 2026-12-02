@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type CSSProperties } from "react";
-import { gsap, useGSAP, MQ } from "@/lib/gsap";
+import { gsap, useLazyGSAP, MQ } from "@/lib/gsap";
 import { skillGroups } from "@/data/skills";
 import SectionHeader from "@/components/ui/SectionHeader";
 
@@ -62,7 +62,7 @@ export default function Skills() {
   const root = useRef<HTMLElement>(null);
   const [active, setActive] = useState<string | null>(null);
 
-  useGSAP(
+  useLazyGSAP(
     () => {
       const mm = gsap.matchMedia();
       mm.add(MQ.motion, () => {

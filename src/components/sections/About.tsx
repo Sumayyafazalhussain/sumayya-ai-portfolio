@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { gsap, useGSAP, MQ } from "@/lib/gsap";
+import { gsap, useLazyGSAP, MQ } from "@/lib/gsap";
 import { about } from "@/data/about";
 
 /** Splits the statement into words; words inside a highlight phrase are flagged. */
@@ -38,7 +38,7 @@ export default function About() {
   const root = useRef<HTMLElement>(null);
   const list = words(about.text, about.highlight);
 
-  useGSAP(
+  useLazyGSAP(
     () => {
       const mm = gsap.matchMedia();
       mm.add(MQ.motion, () => {

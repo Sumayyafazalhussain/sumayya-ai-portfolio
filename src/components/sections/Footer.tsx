@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { gsap, useGSAP, MQ } from "@/lib/gsap";
+import { gsap, useLazyGSAP, MQ } from "@/lib/gsap";
 import { contact, footer, nav, person, socials, type SocialId } from "@/data/site";
 import { scrollToTarget } from "@/lib/scroll";
 import { ArrowUpIcon, SocialIcon } from "@/components/ui/Icons";
@@ -18,7 +18,7 @@ const channels: { id: SocialId; label: string; href: string; external: boolean }
 export default function Footer() {
   const root = useRef<HTMLElement>(null);
 
-  useGSAP(
+  useLazyGSAP(
     () => {
       const mm = gsap.matchMedia();
       mm.add(MQ.motion, () => {

@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
-import { gsap, useGSAP, MQ } from "@/lib/gsap";
+import { gsap, useLazyGSAP, MQ } from "@/lib/gsap";
 import { contact, socials, person } from "@/data/site";
 import RevealHeading from "@/components/animations/RevealHeading";
 import { CheckIcon, CopyIcon, DownloadIcon, MailIcon, SearchIcon, SocialIcon, WhatsAppIcon } from "@/components/ui/Icons";
@@ -250,7 +250,7 @@ function CommandPalette() {
 export default function Contact() {
   const root = useRef<HTMLElement>(null);
 
-  useGSAP(
+  useLazyGSAP(
     () => {
       const mm = gsap.matchMedia();
       mm.add(MQ.motion, () => {

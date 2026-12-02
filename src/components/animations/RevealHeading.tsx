@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, type ElementType } from "react";
-import { gsap, SplitText, useGSAP, MQ } from "@/lib/gsap";
+import { gsap, SplitText, useLazyGSAP, MQ } from "@/lib/gsap";
 
 export type Segment = { text: string; accent?: boolean };
 
@@ -21,7 +21,7 @@ export default function RevealHeading({ segments, as: Tag = "h2", className = ""
   const ref = useRef<HTMLElement>(null);
   const full = segments.map((s) => s.text).join("");
 
-  useGSAP(
+  useLazyGSAP(
     () => {
       const root = ref.current!;
       const visual = root.querySelector<HTMLElement>("[data-visual]")!;
@@ -38,10 +38,14 @@ export default function RevealHeading({ segments, as: Tag = "h2", className = ""
         // accent words: SplitText turns them into transformed inline-blocks, which breaks
         // background-clip:text on the parent. Give each char its own slice of the gradient.
         const accents = Array.from(visual.querySelectorAll<HTMLElement>("[data-accent]"));
-        accents.forEach((seg) => {
+        // read every rect first, then write, so layout is computed once (no thrash)
+        const reads = accents.map((seg) => {
           const box = seg.getBoundingClientRect();
-          (split.chars as HTMLElement[]).filter((c) => seg.contains(c)).forEach((c) => {
-            const r = c.getBoundingClientRect();
+          const chars = (split.chars as HTMLElement[]).filter((c) => seg.contains(c));
+          return { seg, box, chars: chars.map((c) => ({ c, r: c.getBoundingClientRect() })) };
+        });
+        reads.forEach(({ seg, box, chars }) => {
+          chars.forEach(({ c, r }) => {
             c.style.backgroundImage = "var(--accent)";
             c.style.backgroundSize = `${box.width}px ${box.height}px`;
             c.style.backgroundPosition = `${box.left - r.left}px ${box.top - r.top}px`;

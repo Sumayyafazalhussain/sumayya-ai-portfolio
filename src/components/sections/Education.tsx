@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { gsap, useGSAP, MQ } from "@/lib/gsap";
+import { gsap, useLazyGSAP, MQ } from "@/lib/gsap";
 import { education } from "@/data/education";
 import SectionHeader from "@/components/ui/SectionHeader";
 
@@ -9,7 +9,7 @@ import SectionHeader from "@/components/ui/SectionHeader";
 export default function Education() {
   const root = useRef<HTMLElement>(null);
 
-  useGSAP(
+  useLazyGSAP(
     () => {
       const mm = gsap.matchMedia();
       mm.add(MQ.motion, () => {
