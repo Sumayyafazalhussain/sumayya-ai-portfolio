@@ -34,14 +34,15 @@ export default function Hero() {
         let off = () => {};
         const unsub = onIntro(() => {
           const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
-          tl.set("[data-hero-fade]", { opacity: 1 })
-            .from("[data-hero-badge]", { y: 14, opacity: 0, duration: 1 }, 0)
+          // explicit fromTo: CSS hides these before paint, so .from() would capture opacity 0 as the end state
+          tl.set("[data-hero-name]", { opacity: 1 })
+            .fromTo("[data-hero-badge]", { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 1 }, 0)
             .to(split.chars, { yPercent: 0, duration: 1.3, stagger: 0.028 }, 0.05)
             .add(() => setDecode(true), 0.45)
-            .from("[data-hero-rise]", { y: 26, opacity: 0, duration: 1.1, stagger: 0.07 }, 0.35)
-            .from("[data-hero-photo]", { opacity: 0, scale: 1.04, y: 30, duration: 1.8, ease: "power3.out" }, 0.1)
+            .fromTo("[data-hero-rise]", { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 1.1, stagger: 0.07 }, 0.35)
+            .fromTo("[data-hero-photo]", { opacity: 0, scale: 1.04, y: 30 }, { opacity: 1, scale: 1, y: 0, duration: 1.8, ease: "power3.out" }, 0.1)
             .from("[data-hero-rim]", { opacity: 0, duration: 2.2, ease: "power2.out" }, 0.6)
-            .from("[data-hero-demo]", { y: 80, opacity: 0, duration: 1.6 }, 0.55)
+            .fromTo("[data-hero-demo]", { y: 80, opacity: 0 }, { y: 0, opacity: 1, duration: 1.6 }, 0.55)
             // drop the split so the name becomes one gradient-clippable text run
             .add(() => {
               split.revert();
@@ -108,6 +109,7 @@ export default function Hero() {
             ref={name}
             id="hero-name"
             data-hero-fade
+            data-hero-name
             className="hero-name mt-7 text-[clamp(3.1rem,7.6vw,7.4rem)] font-semibold leading-[0.92] tracking-[-0.055em] md:mt-9"
           >
             <span className="sr-only">{person.name}</span>

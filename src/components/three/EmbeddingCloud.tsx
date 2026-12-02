@@ -24,7 +24,7 @@ vec4 project(vec3 p, out float depth){
   vec3 r = rotX(0.32 + u_rot.y) * rotY(u_time * 0.07 + u_rot.x) * p;
   float z = r.z + 2.7;
   depth = clamp((3.4 - z) / 1.4, 0.0, 1.0);
-  float f = 2.05;
+  float f = 2.6;
   return vec4(r.x * f / u_aspect, r.y * f, 0.0, z);
 }
 `;
@@ -66,7 +66,11 @@ void main(){
 `;
 
 const POINT_FS = /* glsl */ `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
 precision mediump float;
+#endif
 uniform vec3 u_rose;
 uniform vec3 u_orchid;
 uniform float u_q;
@@ -114,7 +118,11 @@ void main(){
 `;
 
 const BEAM_FS = /* glsl */ `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
 precision mediump float;
+#endif
 uniform vec3 u_rose;
 uniform vec3 u_orchid;
 uniform float u_time;
@@ -217,7 +225,8 @@ export default function EmbeddingCloud({ bus, className = "" }: { bus: React.Ref
           createProgramAsync(gl, POINT_VS, POINT_FS),
           createProgramAsync(gl, BEAM_VS, BEAM_FS),
         ]);
-      } catch {
+      } catch (err) {
+        console.warn("[EmbeddingCloud] shader setup failed", err);
         return;
       }
       if (disposed) return;
