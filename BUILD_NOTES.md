@@ -65,7 +65,7 @@ Status: **complete.** `npm run build` passes with zero errors. `npx tsc --noEmit
 ## How to …
 
 - **Add a project:** copy one object in `src/data/projects.ts`, edit it, and pick a `preview` ("terminal" | "agents" | "dashboard" | "chat" | "pipeline").
-- **Replace the photo:** overwrite `public/profile.png`, then run `node scripts/cutout.mjs` to regenerate `public/profile-cutout.png`. The original is used automatically if the cutout fails to load. Also update `src/assets/og-portrait.png` for the social preview.
+- **Replace the photo:** overwrite `public/profile.png` and `public/profile-cutout.png` (transparent background, made with any background-removal tool). The original is used automatically if the cutout fails to load. Also update `src/assets/og-portrait.png` for the social preview.
 - **Replace the CV:** drop the file at `public/cv.pdf`.
 - **Run:** `npm install`, then `npm run dev` → http://localhost:3000. Use `npm run build && npm start` for production locally.
 - **Deploy on Vercel:** push to GitHub and import the repo in Vercel. Add `RESEND_API_KEY` (plus optional `CONTACT_FROM_EMAIL` and `CONTACT_TO_EMAIL`), and `NEXT_PUBLIC_SITE_URL=https://your-domain` for correct OG and canonical URLs. Then deploy.

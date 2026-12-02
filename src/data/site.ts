@@ -19,7 +19,7 @@ export const hero = {
   availability: "Available for freelance work",
   primaryCta: { label: "View Projects", href: "#projects" },
   secondaryCta: { label: "Hire Me", href: "#contact" },
-  /** Photo: replace public/profile.png and regenerate the cutout with `node scripts/cutout.mjs`. */
+  /** Photo: replace public/profile.png and public/profile-cutout.png (transparent background). */
   photo: {
     cutout: "/profile-cutout.png",
     original: "/profile.png",

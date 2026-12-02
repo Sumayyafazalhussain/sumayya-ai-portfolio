@@ -27,7 +27,7 @@ Copy `.env.example` to `.env.local`. It is git-ignored, so never commit it.
 All text lives in `src/data/*.ts`: `site`, `about`, `services`, `skills`, `experience`, `projects`, `education` and `hero-demo`.
 
 - **Add a project:** copy an entry in `src/data/projects.ts` and pick a `preview` type.
-- **Photo:** replace `public/profile.png`, then run `node scripts/cutout.mjs`. For the social preview, also replace `src/assets/og-portrait.png`.
+- **Photo:** replace `public/profile.png` and `public/profile-cutout.png` (a transparent-background PNG of the same photo; the site falls back to `profile.png` if the cutout is missing). For the social preview, also replace `src/assets/og-portrait.png`.
 - **CV:** add `public/cv.pdf`.
 
 ## Deploy on Vercel

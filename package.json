@@ -2,6 +2,9 @@
   "name": "portfolio",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -20,20 +23,16 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@imgly/background-removal-node": "^1.4.5",
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
+    "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
-    "sharp": "^0.35.6",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   },
   "allowScripts": {
-    "onnxruntime-node@1.17.3": true,
-    "sharp@0.32.6": true,
     "sharp@0.35.6": true
   }
 }
