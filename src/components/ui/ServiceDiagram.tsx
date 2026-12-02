@@ -1,4 +1,10 @@
-import type { CSSProperties, ReactNode } from "react";
+"use client";
+
+import { createContext, useContext, useId, type CSSProperties, type ReactNode } from "react";
+
+/** Unique gradient-id prefix per rendered diagram (the same diagram can exist twice: mobile + desktop). */
+const Uid = createContext("");
+const useUid = (id: string) => `${useContext(Uid)}${id}`;
 import type { ServiceDiagramName } from "@/data/services";
 
 /**
@@ -86,7 +92,7 @@ function Frame({ children }: { children: ReactNode }) {
 }
 
 function Agents() {
-  const id = "dg-agents";
+  const id = useUid("dg-agents");
   const hub = { x: 200, y: 140 };
   const agents = [
     { x: 80, y: 56, label: "planner" },
@@ -122,7 +128,7 @@ function Agents() {
 }
 
 function Rag() {
-  const id = "dg-rag";
+  const id = useUid("dg-rag");
   const top = "M40 70 L360 70";
   const down = "M360 70 L360 210";
   const bottom = "M360 210 L40 210";
@@ -157,7 +163,7 @@ function Rag() {
 }
 
 function Deploy() {
-  const id = "dg-deploy";
+  const id = useUid("dg-deploy");
   const stages = ["discover", "build", "test", "deploy", "monitor"];
   return (
     <Frame>
@@ -189,7 +195,7 @@ function Deploy() {
 }
 
 function FullStack() {
-  const id = "dg-fs";
+  const id = useUid("dg-fs");
   const l = "M128 92 C170 92 160 140 200 140";
   const m = "M128 200 C170 200 160 140 200 140";
   const r = "M200 140 C240 140 240 140 282 140";
@@ -244,7 +250,7 @@ function FullStack() {
 }
 
 function Business() {
-  const id = "dg-biz";
+  const id = useUid("dg-biz");
   const layers = ["brand website", "backend", "AI automation", "payments", "dashboards", "deployment"];
   return (
     <Frame>
@@ -266,7 +272,7 @@ function Business() {
           </g>
         );
       })}
-      <text x={60} y={44} className="fill-muted font-mono text-[9px]">
+      <text x={24} y={26} className="fill-muted font-mono text-[9px]">
         idea → live business
       </text>
       <path d="M200 252 V30" stroke={`url(#${id}-a)`} strokeWidth={1} className="dash-flow" opacity={0.6} />
@@ -275,6 +281,11 @@ function Business() {
 }
 
 export default function ServiceDiagram({ name }: { name: ServiceDiagramName }) {
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  return <Uid.Provider value={uid}>{pick(name)}</Uid.Provider>;
+}
+
+function pick(name: ServiceDiagramName) {
   switch (name) {
     case "agents":
       return <Agents />;

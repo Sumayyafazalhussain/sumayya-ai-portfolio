@@ -20,7 +20,8 @@ export default function Education() {
             .fromTo(card.querySelector("[data-seal-tick]"), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.5, ease: "power3.out" }, 1.05)
             .fromTo(card.querySelector("[data-seal]"), { scale: 0.8, rotate: -40 }, { scale: 1, rotate: 0, duration: 1.3, ease: "expo.out" }, 0.2)
             .from(card.querySelector("[data-verified]"), { opacity: 0, x: -8, duration: 0.6 }, 1.2)
-            .fromTo(card.querySelector("[data-shine]"), { xPercent: -120 }, { xPercent: 220, duration: 1.2, ease: "power2.inOut" }, 1.1);
+            .fromTo(card.querySelector("[data-shine]"), { xPercent: -120, opacity: 1 }, { xPercent: 340, duration: 1.2, ease: "power2.inOut" }, 1.1)
+            .to(card.querySelector("[data-shine]"), { opacity: 0, duration: 0.3 });
         });
       });
     },
@@ -38,7 +39,7 @@ export default function Education() {
               <span
                 aria-hidden
                 data-shine
-                className="pointer-events-none absolute inset-y-0 left-0 w-1/3 -translate-x-[120%] bg-[linear-gradient(100deg,transparent,rgb(183_148_246/0.08),transparent)]"
+                className="pointer-events-none absolute inset-y-0 left-0 w-1/3 opacity-0 bg-[linear-gradient(100deg,transparent,rgb(183_148_246/0.08),transparent)]"
               />
               <div className="flex items-start justify-between gap-6">
                 <span className="mono text-[0.72rem] text-muted">

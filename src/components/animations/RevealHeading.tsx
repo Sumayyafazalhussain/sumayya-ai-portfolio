@@ -32,7 +32,25 @@ export default function RevealHeading({ segments, as: Tag = "h2", className = ""
           type: "words,chars",
           wordsClass: "inline-block whitespace-nowrap [perspective:600px]",
           charsClass: "inline-block",
+          propIndex: false,
           aria: "none",
+        });
+        // accent words: SplitText turns them into transformed inline-blocks, which breaks
+        // background-clip:text on the parent. Give each char its own slice of the gradient.
+        const accents = Array.from(visual.querySelectorAll<HTMLElement>("[data-accent]"));
+        accents.forEach((seg) => {
+          const box = seg.getBoundingClientRect();
+          (split.chars as HTMLElement[]).filter((c) => seg.contains(c)).forEach((c) => {
+            const r = c.getBoundingClientRect();
+            c.style.backgroundImage = "var(--accent)";
+            c.style.backgroundSize = `${box.width}px ${box.height}px`;
+            c.style.backgroundPosition = `${box.left - r.left}px ${box.top - r.top}px`;
+            c.style.backgroundRepeat = "no-repeat";
+            c.style.setProperty("-webkit-background-clip", "text");
+            c.style.backgroundClip = "text";
+            c.style.color = "transparent";
+          });
+          seg.classList.remove("text-accent");
         });
         gsap.set(root, { visibility: "visible" });
         gsap
@@ -46,7 +64,10 @@ export default function RevealHeading({ segments, as: Tag = "h2", className = ""
             stagger: 0.018,
             duration: 0.6,
           });
-        return () => split.revert();
+        return () => {
+          split.revert();
+          accents.forEach((seg) => seg.classList.add("text-accent"));
+        };
       });
 
       mm.add(MQ.reduced, () => {
@@ -62,7 +83,7 @@ export default function RevealHeading({ segments, as: Tag = "h2", className = ""
       <span data-visual aria-hidden className="block">
         {segments.map((s, i) =>
           s.accent ? (
-            <span key={i} data-split className="text-accent pb-[0.08em]">
+            <span key={i} data-split data-accent className="text-accent pb-[0.08em]">
               {s.text}
             </span>
           ) : (

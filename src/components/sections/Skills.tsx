@@ -68,8 +68,9 @@ export default function Skills() {
       mm.add(MQ.motion, () => {
         const st = { trigger: "[data-graph]", start: "top 75%", once: true };
         gsap.fromTo("[data-edge]", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.6, ease: "power2.inOut", stagger: 0.01, scrollTrigger: st });
-        gsap.from("[data-gnode]", { scale: 0.6, opacity: 0, duration: 1, stagger: 0.08, ease: "back.out(1.6)", scrollTrigger: st });
-        gsap.from("[data-chip]", { scale: 0.7, opacity: 0, duration: 0.8, stagger: 0.012, delay: 0.4, scrollTrigger: st });
+        // these elements also have CSS opacity transitions (for dimming); hand opacity back to CSS when done
+        gsap.from("[data-gnode]", { scale: 0.6, opacity: 0, duration: 1, stagger: 0.08, ease: "back.out(1.6)", scrollTrigger: st, clearProps: "opacity" });
+        gsap.from("[data-chip]", { scale: 0.7, opacity: 0, duration: 0.8, stagger: 0.012, delay: 0.4, scrollTrigger: st, clearProps: "opacity" });
         gsap.from("[data-card]", {
           y: 30,
           opacity: 0,
@@ -82,7 +83,8 @@ export default function Skills() {
     { scope: root },
   );
 
-  const state = (id: string) => (active === null ? "idle" : active === id ? "on" : "off");
+  // the AI hub never dims: every highlighted path leads to it
+  const state = (id: string) => (active === null ? "idle" : active === id ? "on" : id === "ai" ? "idle" : "off");
 
   return (
     <section ref={root} id="skills" aria-labelledby="skills-title" className="relative overflow-hidden px-5 py-28 md:px-8 md:py-40">
