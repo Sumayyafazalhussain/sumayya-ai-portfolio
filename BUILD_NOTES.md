@@ -30,6 +30,27 @@ Status: **complete.** `npm run build` passes with zero errors. `npx tsc --noEmit
 - Skills nodes stuck at opacity 0: a GSAP and CSS-transition conflict. Opacity is handed back to CSS after the entrance.
 - Smaller fixes: the AI hub stays lit while another cluster is highlighted; the Education shine fades out; the whole command palette is visible; the vector count label is accurate; a dev-facing sentence was removed from the Projects intro.
 
+## Lighthouse (local production build)
+
+| | Mobile | Desktop |
+|---|---|---|
+| Performance | 59 | 51 |
+| Accessibility | 100 | 100 |
+| Best Practices | 100 | 100 |
+| SEO | 100 | 100 |
+| CLS | 0 | 0.004 |
+| LCP | 3.3 s | 2.0 s |
+
+- Done so far: Performance went from 35 to 59 on mobile.
+  - Below-the-fold animations (titles, About, Skills, Experience, Education, Contact, Footer) now set up only when their section is within one screen.
+  - Title gradient measurements are batched.
+  - Dim text was raised to AA contrast.
+- Why it's still under 90: the remaining Total Blocking Time is React hydration of one large client-rendered page, plus the boot preloader and hero intro animations, measured under Lighthouse's CPU throttling.
+- Next options if 90+ matters more than the effects:
+  - Shorten or remove the preloader.
+  - Turn the static parts of sections into server components so less of the page hydrates.
+  - Lazy-load the Projects/Services animations as well.
+
 ## What I need from you
 
 1. **`public/cv.pdf`:** your CV. Until it exists, "Download CV" shows a friendly notice instead of a broken link.
