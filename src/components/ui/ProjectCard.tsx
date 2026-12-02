@@ -3,114 +3,108 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
 import type { Project } from "@/data/projects";
-import { registerCover } from "@/components/three/coverRenderer";
-import { COVER_FALLBACKS } from "@/components/three/coverShaders";
-import MagneticButton from "./MagneticButton";
+import ProjectPreview from "@/components/ui/ProjectPreview";
+import { ArrowIcon, GitHubIcon } from "@/components/ui/Icons";
 
-const ArrowUpRight = () => (
-  <svg aria-hidden viewBox="0 0 16 16" className="h-3.5 w-3.5 transition-transform duration-500 ease-[var(--ease-silk)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5">
-    <path d="M4 12 12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" strokeWidth="1.4" />
-  </svg>
-);
-
+/** App-window project card: live preview, 3D tilt toward the pointer, "GitHub" cursor label. */
 export default function ProjectCard({ project, index }: { project: Project; index: number }) {
-  const card = useRef<HTMLElement>(null);
-  const tilt = useRef<HTMLDivElement>(null);
-  const cover = useRef<HTMLDivElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const num = String(index + 1).padStart(2, "0");
-  const isPlaceholder = !project.github || project.github === "#";
+  const outer = useRef<HTMLElement>(null);
+  const inner = useRef<HTMLDivElement>(null);
+  const isPlaceholder = project.github === "#";
 
   useEffect(() => {
-    const handle = registerCover(canvas.current!, project.cover);
-    const el = card.current!;
+    const el = outer.current!;
+    // pause the preview loops while off-screen
+    el.setAttribute("data-paused", "");
+    const io = new IntersectionObserver(([e]) =>
+      e.isIntersecting ? el.removeAttribute("data-paused") : el.setAttribute("data-paused", ""),
+    );
+    io.observe(el);
+
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!fine) return () => handle?.dispose();
-
-    const rx = gsap.quickTo(tilt.current, "rotateX", { duration: 0.9, ease: "power3.out" });
-    const ry = gsap.quickTo(tilt.current, "rotateY", { duration: 0.9, ease: "power3.out" });
-    const cx = gsap.quickTo(cover.current, "x", { duration: 1.1, ease: "power3.out" });
-    const cy = gsap.quickTo(cover.current, "y", { duration: 1.1, ease: "power3.out" });
-
+    if (!fine || reduced) return () => io.disconnect();
+    const rx = gsap.quickTo(inner.current, "rotateX", { duration: 0.9, ease: "power3.out" });
+    const ry = gsap.quickTo(inner.current, "rotateY", { duration: 0.9, ease: "power3.out" });
     const move = (e: PointerEvent) => {
       const r = el.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width;
-      const y = (e.clientY - r.top) / r.height;
-      const c = canvas.current!.getBoundingClientRect();
-      handle?.setHover(1, (e.clientX - c.left) / c.width, (e.clientY - c.top) / c.height);
-      if (reduced) return;
-      ry((x - 0.5) * 12);
-      rx(-(y - 0.5) * 9);
-      cx((x - 0.5) * -14);
-      cy((y - 0.5) * -10);
+      const px = (e.clientX - r.left) / r.width - 0.5;
+      const py = (e.clientY - r.top) / r.height - 0.5;
+      rx(-py * 9);
+      ry(px * 11);
+      inner.current!.style.setProperty("--mx", `${(px + 0.5) * 100}%`);
+      inner.current!.style.setProperty("--my", `${(py + 0.5) * 100}%`);
     };
     const leave = () => {
-      handle?.setHover(0);
       rx(0);
       ry(0);
-      cx(0);
-      cy(0);
     };
     el.addEventListener("pointermove", move);
     el.addEventListener("pointerleave", leave);
     return () => {
+      io.disconnect();
       el.removeEventListener("pointermove", move);
       el.removeEventListener("pointerleave", leave);
-      handle?.dispose();
     };
-  }, [project.cover]);
+  }, []);
+
+  const num = String(index + 1).padStart(2, "0");
 
   return (
-    <article ref={card} data-cursor="GitHub" className="group/card relative [perspective:1400px]" aria-labelledby={`project-${index}-title`}>
-      <div ref={tilt} className="relative rounded-[26px] border border-line bg-surface p-3 will-change-transform [transform-style:preserve-3d] md:p-3.5">
-        <div className="relative aspect-[16/11] overflow-hidden rounded-[18px]" style={{ background: COVER_FALLBACKS[project.cover] }}>
-          <div ref={cover} className="absolute -inset-4">
-            <canvas ref={canvas} aria-hidden className="h-full w-full" />
-          </div>
-          <span
-            aria-hidden
-            className="pointer-events-none absolute bottom-3 left-5 font-serif text-[clamp(4.5rem,7vw,7rem)] italic leading-none text-ivory/90 mix-blend-soft-light [transform:translateZ(40px)]"
-          >
-            {num}
+    <article ref={outer} data-project className="group relative [perspective:1400px]" aria-labelledby={`project-${index}-title`}>
+      <div
+        ref={inner}
+        className="glass spotlight relative overflow-hidden rounded-[18px] transition-[border-color] duration-500 will-change-transform [transform-style:preserve-3d] group-hover:border-line-strong"
+      >
+        {/* window chrome */}
+        <div className="flex h-9 items-center gap-3 border-b border-line px-4">
+          <span className="flex gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-line-strong transition-colors duration-500 group-hover:bg-rose/80" />
+            <span className="h-2 w-2 rounded-full bg-line-strong transition-colors delay-75 duration-500 group-hover:bg-[#D197E0]" />
+            <span className="h-2 w-2 rounded-full bg-line-strong transition-colors delay-150 duration-500 group-hover:bg-orchid/80" />
           </span>
-          <span className="pointer-events-none absolute right-4 top-4 rounded-full border border-ivory/15 bg-bg/50 px-3 py-1 text-[0.75rem] tracking-[0.14em] text-ivory backdrop-blur-md">
-            {project.year}
+          <span className="mono truncate text-[0.68rem] text-muted">
+            project-{num} / {project.preview}
           </span>
+          <span className="mono ml-auto text-[0.68rem] text-muted">{project.year}</span>
         </div>
 
-        <div className="px-3 pb-4 pt-7 md:px-4 [transform:translateZ(24px)]">
-          <div className="flex items-baseline justify-between gap-4">
-            <h3 id={`project-${index}-title`} className="font-display text-[clamp(1.7rem,2.3vw,2.3rem)] font-bold leading-[1.02] tracking-[-0.04em] text-ivory">
+        <div aria-hidden className="relative aspect-[16/9] border-b border-line bg-bg/40">
+          <div className="grid-lines absolute inset-0 opacity-40 [mask-image:radial-gradient(80%_80%_at_50%_50%,#000,transparent)]" />
+          <div className="relative h-full">
+            <ProjectPreview kind={project.preview} />
+          </div>
+        </div>
+
+        <div className="p-5 md:p-6">
+          <div className="flex items-baseline gap-3">
+            <span className="mono text-[0.75rem] text-dim">{num}</span>
+            <h3 id={`project-${index}-title`} className="text-[1.35rem] font-semibold tracking-[-0.03em] text-fg md:text-[1.5rem]">
               {project.title}
             </h3>
-            <span aria-hidden className="font-serif text-xl italic text-gold">
-              {num}
-            </span>
           </div>
-          <p className="mt-4 max-w-[46ch] leading-relaxed text-muted">{project.description}</p>
-          <ul className="mt-6 flex flex-wrap gap-2" aria-label="Tech stack">
+          <p className="mt-2.5 max-w-[48ch] text-[0.95rem] leading-relaxed text-muted">{project.description}</p>
+          <ul className="mt-5 flex flex-wrap gap-1.5" aria-label="Tech stack">
             {project.tags.map((t) => (
-              <li key={t} className="inline-flex items-center gap-2 rounded-full border border-line px-3.5 py-1.5 text-[0.8rem] text-ivory/85">
-                <span aria-hidden className="h-1 w-1 rounded-full bg-gold" />
+              <li key={t} className="mono rounded-md border border-line bg-bg/50 px-2 py-1 text-[0.68rem] text-fg/80">
                 {t}
               </li>
             ))}
           </ul>
-          <div className="mt-8">
-            <MagneticButton
-              label="View on GitHub"
-              href={project.github || "#"}
-              external={!isPlaceholder}
-              variant="ghost"
-              icon={<ArrowUpRight />}
-              ariaLabel={`View ${project.title} ${num} on GitHub${isPlaceholder ? " (link coming soon)" : ""}`}
-              onClick={(e) => {
-                if (isPlaceholder) e.preventDefault();
-              }}
-              className="!h-12 !px-6 text-sm"
-            />
-          </div>
+          <a
+            href={project.github}
+            data-cursor="GitHub"
+            {...(isPlaceholder ? {} : { target: "_blank", rel: "noopener noreferrer" })}
+            onClick={(e) => {
+              if (isPlaceholder) e.preventDefault();
+            }}
+            aria-label={`View ${project.title} ${num} on GitHub${isPlaceholder ? " (link coming soon)" : " (opens in a new tab)"}`}
+            className="mt-6 inline-flex items-center gap-2 text-[0.9rem] font-medium text-fg after:absolute after:inset-0 after:content-['']"
+          >
+            <GitHubIcon className="h-4 w-4" />
+            <span className="link-underline">View on GitHub</span>
+            <ArrowIcon className="h-3.5 w-3.5 transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          </a>
         </div>
       </div>
     </article>

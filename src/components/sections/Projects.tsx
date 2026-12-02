@@ -5,109 +5,102 @@ import { gsap, useGSAP, MQ } from "@/lib/gsap";
 import { projects, moreOnGithub } from "@/data/projects";
 import SectionHeader from "@/components/ui/SectionHeader";
 import ProjectCard from "@/components/ui/ProjectCard";
-import RevealHeading from "@/components/animations/RevealHeading";
-import Reveal from "@/components/animations/Reveal";
+import MagneticButton from "@/components/ui/MagneticButton";
+import { GitHubIcon } from "@/components/ui/Icons";
 
+/**
+ * Desktop: the section pins and the row of app windows travels sideways with scroll.
+ * Mobile / reduced motion: a simple vertical stack.
+ */
 export default function Projects() {
   const root = useRef<HTMLElement>(null);
+  const pin = useRef<HTMLDivElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
 
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-
-      // desktop: the section pins and the track slides horizontally
-      mm.add(`${MQ.desktop} and ${MQ.motion}`, () => {
-        const pin = root.current!.querySelector<HTMLElement>("[data-pin]")!;
-        const track = root.current!.querySelector<HTMLElement>("[data-track]")!;
-        const distance = () => Math.max(0, track.scrollWidth - window.innerWidth);
-
-        const slide = gsap.to(track, {
+      mm.add(`${MQ.motion} and ${MQ.desktop}`, () => {
+        const t = track.current!;
+        const distance = () => Math.max(0, t.scrollWidth - window.innerWidth + 64);
+        const tween = gsap.to(t, {
           x: () => -distance(),
           ease: "none",
           scrollTrigger: {
-            trigger: pin,
-            pin: true,
+            trigger: pin.current,
             start: "top top",
             end: () => `+=${distance()}`,
-            scrub: 1,
+            pin: true,
+            scrub: 0.8,
             invalidateOnRefresh: true,
-            anticipatePin: 1,
+            onUpdate: (self) => gsap.set(bar.current, { scaleX: self.progress }),
           },
         });
-
-        gsap.utils.toArray<HTMLElement>("[data-slot]").forEach((slot) => {
-          gsap.fromTo(
-            slot,
-            { rotateY: -24, xPercent: 18, opacity: 0.25, transformOrigin: "0% 50%" },
-            {
-              rotateY: 0,
-              xPercent: 0,
-              opacity: 1,
-              ease: "none",
-              scrollTrigger: { trigger: slot, containerAnimation: slide, start: "left 100%", end: "left 60%", scrub: true },
-            },
-          );
+        gsap.from("[data-project]", {
+          y: 80,
+          opacity: 0,
+          duration: 1.3,
+          stagger: 0.08,
+          scrollTrigger: { trigger: pin.current, start: "top 75%", once: true },
         });
+        return () => tween.scrollTrigger?.kill();
       });
 
-      // mobile / tablet: cards rise in as you scroll
-      mm.add(`not all and ${MQ.desktop}, ${MQ.reduced}`, () => {
-        gsap.utils.toArray<HTMLElement>("[data-slot]").forEach((slot) => {
-          if (window.matchMedia(MQ.reduced).matches) return;
-          gsap.from(slot, { y: 80, opacity: 0, duration: 1.3, scrollTrigger: { trigger: slot, start: "top 88%", once: true } });
-        });
+      mm.add(`${MQ.motion} and (max-width: 1023px)`, () => {
+        gsap.utils.toArray<HTMLElement>("[data-project]").forEach((card) =>
+          gsap.from(card, { y: 50, opacity: 0, duration: 1.1, scrollTrigger: { trigger: card, start: "top 88%", once: true } }),
+        );
       });
     },
     { scope: root },
   );
 
   return (
-    <section ref={root} id="projects" aria-labelledby="projects-title" className="relative">
-      <div data-pin className="relative py-28 md:py-40 lg:motion-safe:flex lg:motion-safe:h-screen lg:motion-safe:items-center lg:motion-safe:overflow-hidden lg:motion-safe:py-0">
-        <div
-          data-track
-          className="flex flex-col gap-16 px-5 md:px-10 lg:motion-safe:w-max lg:motion-safe:flex-row lg:motion-safe:items-center lg:motion-safe:gap-[4vw] lg:motion-safe:pl-10 lg:motion-safe:pr-[10vw] [perspective:2000px]"
-        >
-          <div className="shrink-0 lg:motion-safe:w-[min(38vw,600px)]">
-            <SectionHeader index={5} label="Projects" />
-            <Reveal shape="diagonal" className="mt-12 md:mt-16" duration={1.8}>
-              <RevealHeading
-                id="projects-title"
-                segments={[{ text: "Projects" }]}
-                className="font-display text-[clamp(3.5rem,10vw,10rem)] font-extrabold leading-[0.9] tracking-[-0.055em] text-ivory"
-              />
-            </Reveal>
-            <p className="mt-8 flex items-center gap-4 text-muted">
-              <span className="font-serif text-3xl italic text-gold">({String(projects.length).padStart(2, "0")})</span>
-            </p>
-          </div>
+    <section ref={root} id="projects" aria-labelledby="projects-title" className="relative py-28 md:py-40">
+      <div className="mx-auto max-w-[1440px] px-5 md:px-8">
+        <SectionHeader
+          index={5}
+          label="Projects"
+          id="projects-title"
+          title="Selected"
+          accent="work."
+          lede="A few builds, shown as the apps they are. Swap in real projects in src/data/projects.ts."
+        />
+      </div>
 
+      <div ref={pin} className="relative mt-14 md:mt-20 lg:flex lg:flex-col lg:justify-center lg:overflow-x-auto lg:[html.js-anim_&]:h-[100svh] lg:[html.js-anim_&]:overflow-hidden">
+        <div
+          ref={track}
+          className="grid gap-5 px-5 md:px-8 lg:flex lg:w-max lg:gap-6 lg:pl-[max(2rem,calc((100vw-1440px)/2+2rem))] lg:pr-8"
+        >
           {projects.map((p, i) => (
-            <div key={i} data-slot className="w-full shrink-0 md:max-w-[640px] lg:motion-safe:w-[min(34vw,560px)]">
+            <div key={i} className="lg:w-[min(560px,42vw)] lg:shrink-0">
               <ProjectCard project={p} index={i} />
             </div>
           ))}
-
-          <div data-slot className="flex shrink-0 items-center lg:motion-safe:w-[min(30vw,460px)]">
-            <a
-              href={moreOnGithub.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-cursor="GitHub"
-              className="group flex items-center gap-5 font-display text-[clamp(2.4rem,4.4vw,4.6rem)] font-bold leading-none tracking-[-0.045em] text-ivory transition-colors duration-500 hover:text-rose"
-            >
-              <span className="link-underline">{moreOnGithub.label}</span>
-              <span
-                aria-hidden
-                className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-ivory/25 transition-all duration-700 ease-[var(--ease-silk)] group-hover:rotate-45 group-hover:border-rose md:h-20 md:w-20"
-              >
-                <svg viewBox="0 0 16 16" className="h-5 w-5 -rotate-45">
-                  <path d="M2 8h12M9 3l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.3" />
-                </svg>
-              </span>
-              <span className="sr-only">(opens in a new tab)</span>
-            </a>
+          <div className="flex items-center justify-center py-6 lg:w-[min(360px,28vw)] lg:shrink-0 lg:py-0">
+            <div className="text-center">
+              <p className="label">more builds</p>
+              <MagneticButton
+                className="mt-5"
+                label={moreOnGithub.label}
+                href={moreOnGithub.href}
+                external
+                variant="ghost"
+                cursor="GitHub"
+                icon={<GitHubIcon className="h-4 w-4" />}
+              />
+            </div>
           </div>
+        </div>
+
+        <div aria-hidden className="mx-auto mt-10 hidden w-full max-w-[1440px] items-center gap-4 px-8 lg:flex">
+          <span className="mono text-[0.7rem] text-muted">scroll</span>
+          <div className="h-px flex-1 bg-line">
+            <div ref={bar} className="bg-accent h-full origin-left" style={{ transform: "scaleX(0)" }} />
+          </div>
+          <span className="mono text-[0.7rem] text-muted">{String(projects.length).padStart(2, "0")}</span>
         </div>
       </div>
     </section>

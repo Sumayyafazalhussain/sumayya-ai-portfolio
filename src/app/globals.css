@@ -432,6 +432,10 @@ html.has-liquid-cursor input[type="checkbox"] {
   .packet {
     display: none;
   }
+  [style*="rise-in"],
+  [style*="bar-grow"] {
+    animation: none !important;
+  }
 }
 
 /* Visually hidden but available to assistive tech */
