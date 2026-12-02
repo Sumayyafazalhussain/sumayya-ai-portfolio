@@ -8,10 +8,13 @@
  *   tags        → the real tech stack, e.g. ["Python", "Gemini", "Streamlit"]
  *   github      → the full repo URL, e.g. "https://github.com/you/repo"
  *                 (while it is "#", the button stays on this page)
- *   cover       → 0–4, picks one of the five live shader covers
+ *   preview     → the live animated preview inside the app window:
+ *                 "terminal" | "agents" | "dashboard" | "chat" | "pipeline"
  * To add a project, copy one object, paste it at the end and edit it.
  * To remove one, delete its object. Numbers (01, 02…) update automatically.
  */
+
+export type ProjectPreview = "terminal" | "agents" | "dashboard" | "chat" | "pipeline";
 
 export type Project = {
   title: string;
@@ -19,7 +22,7 @@ export type Project = {
   year: string;
   tags: string[];
   github: string;
-  cover: 0 | 1 | 2 | 3 | 4;
+  preview: ProjectPreview;
 };
 
 export const projects: Project[] = [
@@ -29,15 +32,7 @@ export const projects: Project[] = [
     year: "2025",
     tags: ["Next.js", "Python", "LangChain"],
     github: "#",
-    cover: 0,
-  },
-  {
-    title: "Project Title",
-    description: "Short description of what this project does and the business problem it solves.",
-    year: "2025",
-    tags: ["Python", "FastAPI", "RAG"],
-    github: "#",
-    cover: 1,
+    preview: "terminal",
   },
   {
     title: "Project Title",
@@ -45,15 +40,7 @@ export const projects: Project[] = [
     year: "2025",
     tags: ["LangGraph", "OpenAI", "Next.js"],
     github: "#",
-    cover: 2,
-  },
-  {
-    title: "Project Title",
-    description: "Short description of what this project does and the business problem it solves.",
-    year: "2025",
-    tags: ["Python", "Automation", "Gemini"],
-    github: "#",
-    cover: 3,
+    preview: "agents",
   },
   {
     title: "Project Title",
@@ -61,7 +48,23 @@ export const projects: Project[] = [
     year: "2025",
     tags: ["React", "Node.js", "MongoDB"],
     github: "#",
-    cover: 4,
+    preview: "dashboard",
+  },
+  {
+    title: "Project Title",
+    description: "Short description of what this project does and the business problem it solves.",
+    year: "2025",
+    tags: ["Python", "FastAPI", "RAG"],
+    github: "#",
+    preview: "chat",
+  },
+  {
+    title: "Project Title",
+    description: "Short description of what this project does and the business problem it solves.",
+    year: "2025",
+    tags: ["Python", "Automation", "Gemini"],
+    github: "#",
+    preview: "pipeline",
   },
 ];
 

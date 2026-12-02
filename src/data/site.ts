@@ -7,35 +7,35 @@ export const person = {
   name: "Sumayya Fazal Hussain",
   /** The hero splits the name over two lines. */
   nameLines: ["Sumayya", "Fazal Hussain"],
-  monogram: "SF",
+  monogram: "SFH",
   location: "Karachi, Pakistan",
 };
 
 export const hero = {
-  /** `accent` is rendered in Instrument Serif italic, blush rose. */
-  role: [
-    { text: "AI Engineer " },
-    { text: "&", accent: true },
-    { text: " Full-Stack Developer" },
-  ],
+  role: "AI Engineer & Full-Stack Developer",
+  /** These words "decode" (scramble → resolve) as the hero appears. */
   focus: ["Forward Deployed Engineer", "LLM Agents", "RAG", "Multi-Agent Systems"],
-  tagline: "I design, build and deploy AI systems that solve real business problems.",
+  tagline: "I build AI systems and complete digital businesses, end to end.",
   availability: "Available for freelance work",
   primaryCta: { label: "View Projects", href: "#projects" },
   secondaryCta: { label: "Hire Me", href: "#contact" },
-  /** Photo: replace public/profile-cutout.png (transparent PNG) and public/profile.png (original). */
+  /** Photo: replace public/profile.png and regenerate the cutout with `node scripts/cutout.mjs`. */
   photo: {
     cutout: "/profile-cutout.png",
     original: "/profile.png",
-    alt: "Portrait of Sumayya Fazal Hussain wearing a black blazer",
+    alt: "Portrait of Sumayya Fazal Hussain in a burgundy blazer",
   },
+  /** Velocity marquee under the hero. */
   marquee: [
-    "AI Agents",
+    "LLM Agents",
     "RAG",
     "Multi-Agent Systems",
-    "LLM Apps",
     "LangGraph",
+    "Vector Search",
     "Voice AI",
+    "Multimodal AI",
+    "Agentic Workflows",
+    "Forward Deployed",
     "Full-Stack",
   ],
 };
@@ -51,20 +51,27 @@ export const nav = [
 
 export const hireCta = { label: "Hire Me", href: "#contact" };
 
+export const socials = [
+  { id: "github", label: "GitHub", handle: "Sumayyafazalhussain", href: "https://github.com/Sumayyafazalhussain" },
+  { id: "linkedin", label: "LinkedIn", handle: "sumayya-fazal", href: "https://www.linkedin.com/in/sumayya-fazal-2207322b4/" },
+  { id: "x", label: "X", handle: "@Sumayya_FH", href: "https://x.com/Sumayya_FH" },
+  { id: "instagram", label: "Instagram", handle: "@rapunzelhehe7", href: "https://www.instagram.com/rapunzelhehe7/" },
+] as const;
+
+export type SocialId = (typeof socials)[number]["id"] | "email" | "whatsapp";
+
 export const contact = {
-  headline: [
-    { text: "Let's build something " },
-    { text: "intelligent.", accent: true },
-  ],
+  headline: "Let's build something intelligent.",
+  /** The word that lights up with the accent gradient. */
+  headlineAccent: "intelligent.",
   email: "safiafazal847@gmail.com",
   whatsapp: { label: "+92 300 8975969", href: "https://wa.me/923008975969" },
-  linkedin: { label: "LinkedIn", href: "https://www.linkedin.com/in/sumayya-fazal-2207322b4/" },
-  github: { label: "GitHub", href: "https://github.com/Sumayyafazalhussain" },
-  /** Drop your CV at public/cv.pdf. Until then the button shows a friendly notice. */
+  /** Drop your CV at public/cv.pdf. Until then the button shows a friendly notice instead of a broken link. */
   cv: { label: "Download CV", href: "/cv.pdf" },
   projectTypes: [
     "AI Agent / Automation",
     "AI Chatbot / RAG",
+    "Complete Business Build",
     "Web App",
     "Mobile App",
     "Other",
@@ -79,5 +86,5 @@ export const footer = {
 export const seo = {
   title: "Sumayya Fazal Hussain — AI Engineer & Full-Stack Developer",
   description:
-    "AI Engineer and Full-Stack Developer in Karachi. I design, build and deploy AI systems — LLM agents, RAG and multi-agent workflows — that solve real business problems.",
+    "AI Engineer and Full-Stack Developer in Karachi. LLM agents, RAG and multi-agent systems, plus complete digital businesses built end to end: website, backend, AI automation, dashboards and deployment.",
 };
