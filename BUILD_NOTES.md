@@ -1,92 +1,62 @@
 # BUILD NOTES: AI Noir redesign
 
-Paused on 2026-12-02 at the user's request. Everything below is committed on `master`.
+Status: **complete.** `npm run build` passes with zero errors. `npx tsc --noEmit` and `npx eslint src` are both clean.
 
-## Status at a glance
+## What was built
 
-| Area | State |
+| Area | Notes |
 |---|---|
-| Design system (globals.css, Geist / Geist Mono, backdrop, grain, glass, accent) | Done |
-| Data files (`src/data/*`); "Governor Sindh" removed everywhere | Done |
-| Photo cutout regenerated from the new `public/profile.png` | Done |
-| Preloader (mono boot sequence → SFH → reveal, once per session) | Done, not yet seen in a browser |
-| Navbar (sliding active pill, hides on scroll, full-screen mobile menu) | Done, not yet seen in a browser |
-| Hero (kinetic name and shimmer, decoding words, rim-lit photo, WebGL RAG demo, marquee) | Done, not yet seen in a browser |
-| Liquid cursor (accent gradient, ring on hover, gradient label) | Done |
-| 01 About (word-lit statement, metric cards with count-up and sparklines) | Done |
-| 02 Services (sticky system window, 5 live diagrams) | Done |
-| 03 Skills (node graph at xl and up, cards below xl) | Done |
-| 04 Experience (git-log timeline) | Done |
-| 05 Projects (app-window cards, live previews, tilt, pinned horizontal track) | Done |
-| 06 Education (2 credential cards, seal animation) | Done |
-| 07 Contact (⌘K palette and form) | **Half-done: 2 type errors and 1 lint error to fix (below)** |
-| Footer (outlined SFH filling on scroll, 6 icons, back to top, ©) | Done |
-| SEO (`icon.svg`, `opengraph-image.tsx`, JSON-LD, metadata) | Written, not yet built or verified |
-| Old 3D code and deps (R3F, three, postprocessing) | Removed |
-| `turbopack.root` in next.config.ts | Added |
-| `npm run build` | **Not run yet: blocked by the errors below** |
-| Visual review (screenshots, Awwwards-style pass) | Not started |
+| Design system | `#08080A` base, glass surfaces, hairlines, one rose → orchid accent used as light. Geist and Geist Mono. Faint dot-grid backdrop and cheap film grain. |
+| Preloader | Mono boot sequence with status lines and a counter, resolving into SFH, then a curtain reveal. About 2.4 s, once per session, skipped with reduced motion. |
+| Cursor | WebGL liquid cursor in the accent gradient, with inertia and a ring over links. Shows "View", "GitHub" or "Hire" labels. Off on touch and reduced motion. |
+| Navbar | SFH logo (shimmer and spark on hover only), sliding active pill, hides on scroll down, full-screen mobile menu (Escape closes it, focus is trapped). |
+| Hero | Kinetic name with a pointer-following gradient light, decoding focus words, rim-lit portrait, CTAs and socials. Below it, the live **RAG system in action** demo: a typed query, a WebGL embedding cloud (4,096 vectors, 1,536 on phones) with kNN beams, scored chunks and a streamed cited answer, looping through 3 queries. Pauses off-screen. |
+| 01 About | The statement lights up word by word as you scroll. Monitoring-style metric cards count up and draw sparklines. |
+| 02 Services | Feature tour: the list scrolls while a sticky system window swaps between 5 live diagrams (agents, RAG pipeline, deployment, full-stack, business layers). Mobile shows each diagram inline. |
+| 03 Skills | Node graph with AI/ML at the hub (xl screens and up). Hover or focus highlights a cluster's path. Below xl it becomes clustered cards. |
+| 04 Experience | Git-log timeline whose branch line draws on scroll. Order: Freelance (Present) → Meta Frolic (2025–2026) → 10Pearls (Oct 2025). |
+| 05 Projects | 5 app-window cards with live previews (terminal, agents, dashboard, chat, pipeline), 3D tilt and a "GitHub" cursor label. Pinned horizontal track on desktop, stack on mobile, native scrolling with reduced motion. |
+| 06 Education | 2 credential cards with a verified-seal animation. No issuer or university names; Governor Sindh is removed everywhere. |
+| 07 Contact | ⌘K / Ctrl+K command palette (combobox; arrow keys and Enter): copy email (with success state), email, WhatsApp, 4 profiles, CV. Inquiry form with zod inline errors, live-region announcements, honeypot, Resend route and mailto fallback. |
+| Footer | Giant outlined SFH that fills with the gradient on scroll, 6 labelled icons, back to top, © 2026. |
+| SEO | Title and description, OG image (`src/app/opengraph-image.tsx`), SFH favicon (`src/app/icon.svg`), JSON-LD Person with all social links. |
 
-## Known errors (from `npx tsc --noEmit` and `npx eslint src`)
+## Review fixes made after the first build
 
-1. **`src/components/sections/Contact.tsx` ~line 92, TypeScript.** The `run` for the WhatsApp action and the 4 social actions is `() => open(...)`, which returns `Window | null`.
-   Fix: change the helper to `const open = (href: string) => { window.open(href, "_blank", "noopener,noreferrer"); };` so it returns void.
-2. **`src/components/sections/Contact.tsx` ~line 122, ESLint `react-hooks/refs`.** The `actions` `useMemo` closes over the `timer` ref, so filtering `actions` during render counts as "reading a ref during render".
-   Fix: move the copy-success timer out of the memo. For example, keep `actions` as plain data (id, group, label, detail, icon) and run the action in a `runAction(id)` handler defined outside render-time memo. Or drop the `useMemo` and build the array inside an event handler. The simplest option is to replace `timer` with a module-level `let copyTimer` variable.
-3. **`src/components/sections/Hero.tsx` lines ~226–227, TypeScript.** `gsap.quickTo(el, "--sx")` is typed to take numbers, but it is passed `"50%"` strings.
-   Fix: tween numbers and set the CSS variable via `onUpdate`, or use `gsap.quickSetter(el, "--sx", "%")` with a manual lerp. Alternatively, keep quickTo on a proxy object `{x:-30,y:50}` and write `el.style.setProperty("--sx", p.x + "%")` in an `onUpdate`.
-
-Nothing else fails type-check or lint right now.
-
-## Exact next steps (in order)
-
-1. Fix the 3 errors above. Re-run `npx tsc --noEmit` and `npx eslint src`; both must be clean.
-2. Run `npm run build`. Fix anything it reports. Watch for:
-   - `opengraph-image.tsx` reads `src/assets/og-portrait.png` with `readFile`; confirm it builds and renders.
-   - The `turbopack.root: process.cwd()` setting.
-   - `next/image` `preload` prop on the hero photo (the replacement for `priority` in this Next version).
-3. Run a production server on port 3123 (stop any old one first) and take screenshots with the scratchpad playwright scripts (`shot.js`; Chrome with `--use-angle=d3d11 --enable-gpu --ignore-gpu-blocklist`; never two probes at once). Check:
-   - Preloader timing (< 2.5 s) and the hero intro: name chars rising, the shimmer after the intro, and the photo rim light.
-   - The RAG demo loop: typing → query point → beams → chunks → streamed answer with citation pills. Confirm the WebGL cloud renders and pauses off-screen.
-   - Services diagrams: the CSS `offset-path` packets inside SVG (`.packet` uses `transform-box: view-box`). Verify packets follow the paths at the right scale. If not, switch to SVG `<animateMotion>`.
-   - Skills graph at 1440 px: chip collisions, especially the AI ring and the long "Python (FastAPI, Django, Flask)" chip.
-   - The Projects pinned track (desktop) and the vertical stack on mobile (390 px).
-   - The Footer SFH fill on scroll.
-   - The mobile menu, focus rings, the skip link, and Escape closing the menu.
-   - Reduced-motion mode (everything visible and static).
-4. Strict review pass (spacing, type scale, accent usage around 5–8%, contrast for `text-dim` #5C5C66, which is only used for decorative labels). Fix what you find, then commit.
-5. Run a Lighthouse check (goal 90+). The WebGL cloud and cursor are dynamically imported; the contact form is in its own chunk.
-6. Run the final `npm run build` (zero errors), then `npm run dev`, and share the localhost link and summary.
+- Hero intro elements stayed invisible: `.from()` had captured the CSS-hidden state. Switched to explicit `fromTo`.
+- The embedding cloud didn't draw: vertex and fragment shaders declared shared uniforms with mismatched precision (link error). Fixed.
+- Accent words in section titles were invisible after the char split. Each char now gets its own slice of the gradient.
+- Service diagram gradients and packets didn't render: duplicate SVG ids (mobile and desktop copies). Ids are now unique per instance.
+- Skills nodes stuck at opacity 0: a GSAP and CSS-transition conflict. Opacity is handed back to CSS after the entrance.
+- Smaller fixes: the AI hub stays lit while another cluster is highlighted; the Education shine fades out; the whole command palette is visible; the vector count label is accurate; a dev-facing sentence was removed from the Projects intro.
 
 ## What I need from you
 
-- **`public/cv.pdf`:** your CV. Until it exists, "Download CV" shows a friendly notice instead of a 404.
-- **Real projects:** edit `src/data/projects.ts` (instructions are at the top of the file). The 5 cards are placeholders, and "View on GitHub" stays on the page while `github` is `"#"`.
-- **Contact form email delivery:** set `RESEND_API_KEY` (and optionally `CONTACT_FROM_EMAIL` from a domain verified in Resend) in `.env.local` and in Vercel → Project → Settings → Environment Variables. `CONTACT_TO_EMAIL` defaults to safiafazal847@gmail.com. Without the key, the form falls back to opening the visitor's mail app.
-- **Experience order (decided):** Freelance (02/2023 – Present) is listed first as ongoing work, then Meta Frolic Labs (2025 – 2026), then 10Pearls (Oct 2025). Tell me if you prefer strict start-date order.
-- **Hero demo content:** the RAG demo uses illustrative sample data (`src/data/hero-demo.ts`), labelled "sample data" in the window. Edit freely.
+1. **`public/cv.pdf`:** your CV. Until it exists, "Download CV" shows a friendly notice instead of a broken link.
+2. **Real projects:** edit `src/data/projects.ts` (instructions are at the top of the file). The 5 cards are placeholders. "View on GitHub" stays on the page while `github` is `"#"`.
+3. **Contact form email delivery:** create a key at resend.com and set `RESEND_API_KEY` in `.env.local` and in Vercel (Project → Settings → Environment Variables).
+   - Optional: `CONTACT_FROM_EMAIL` from a domain verified in Resend. Without it, Resend's test sender only delivers to your own Resend account email.
+   - `CONTACT_TO_EMAIL` defaults to safiafazal847@gmail.com.
+   - Without a key, the form opens the visitor's mail app instead.
+4. **Experience order:** freelance is listed first because it's ongoing. Say if you'd prefer strict start-date order.
+5. **Hero demo content:** sample data in `src/data/hero-demo.ts`, labelled "sample data" in the window. Edit freely.
 
-## File map (new / rewritten)
+## How to …
 
-- `src/app/layout.tsx`: fonts, metadata, JSON-LD, boot script, backdrop.
-- `src/app/globals.css`: tokens and all keyframes.
-- `src/app/icon.svg` and `src/app/opengraph-image.tsx`: SEO assets.
-- `src/components/animations/`:
-  - `Preloader.tsx`
-  - `RevealHeading.tsx` (scrubbed split or rotate titles)
-  - `Scramble.tsx` (decode effect)
-  - `SmoothScroll.tsx` and `ClientEffects.tsx` (unchanged)
-- `src/components/three/`:
-  - `EmbeddingCloud.tsx` (raw WebGL point cloud, async shader compile)
-  - `LiquidCursor.tsx`
-- `src/components/ui/`:
-  - `Logo`, `Icons`, `scrollLink`, `MagneticButton`, `Marquee`, `ScrollProgress`, `SectionHeader`
-  - `RagDemo`, `ServiceDiagram`, `ProjectPreview`, `ProjectCard`, `ContactForm`
-- `src/components/sections/*`: all rewritten.
-- `src/data/hero-demo.ts`: new.
+- **Add a project:** copy one object in `src/data/projects.ts`, edit it, and pick a `preview` ("terminal" | "agents" | "dashboard" | "chat" | "pipeline").
+- **Replace the photo:** overwrite `public/profile.png`, then run `node scripts/cutout.mjs` to regenerate `public/profile-cutout.png`. The original is used automatically if the cutout fails to load. Also update `src/assets/og-portrait.png` for the social preview.
+- **Replace the CV:** drop the file at `public/cv.pdf`.
+- **Run:** `npm install`, then `npm run dev` → http://localhost:3000. Use `npm run build && npm start` for production locally.
+- **Deploy on Vercel:** push to GitHub and import the repo in Vercel. Add `RESEND_API_KEY` (plus optional `CONTACT_FROM_EMAIL` and `CONTACT_TO_EMAIL`), and `NEXT_PUBLIC_SITE_URL=https://your-domain` for correct OG and canonical URLs. Then deploy.
 
-## Run / deploy
+## Content and edit map
 
-- `npm install`, then `npm run dev` → http://localhost:3000
-- `npm run build && npm start` runs a production build locally.
-- Vercel: import the repo, add the env vars above, deploy. Set `NEXT_PUBLIC_SITE_URL` to the final domain for correct OG/canonical URLs.
+All text lives in `src/data/*.ts`:
+- `site.ts`: name, hero, nav, socials, contact, SEO
+- `about.ts`
+- `services.ts`
+- `skills.ts`
+- `experience.ts`
+- `projects.ts`
+- `education.ts`
+- `hero-demo.ts`
