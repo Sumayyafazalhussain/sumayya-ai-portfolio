@@ -1,12 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#F59AC2"/>
-      <stop offset="1" stop-color="#B794F6"/>
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="14" fill="#08080A"/>
-  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="13.25" fill="none" stroke="#24242A" stroke-width="1.5"/>
-  <text x="32" y="40.5" text-anchor="middle" font-family="Geist, Inter, Helvetica, Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="0.5" fill="#EDEDEF">SFH</text>
-  <rect x="18" y="47" width="28" height="2" rx="1" fill="url(#g)"/>
+  <rect width="64" height="64" rx="16" fill="#4A1420"/>
+  <rect x="1" y="1" width="62" height="62" rx="15" fill="none" stroke="#D9A6A9" stroke-opacity=".45" stroke-width="1.5"/>
+  <text x="32" y="42.5" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="25" letter-spacing="0.5" fill="#F6EFE6">S<tspan font-style="italic" fill="#D9A6A9">F</tspan>H</text>
 </svg>

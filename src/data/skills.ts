@@ -1,24 +1,18 @@
 /**
- * 03 Skills — rendered as a node graph. The first group (AI / ML) sits at the centre.
+ * 03 Skills. Groups render as rows of pills; `featured` gets the emphasised burgundy panel.
  */
 
-export const skillGroups = [
+export const skillGroups: { id: string; title: string; featured?: boolean; items: string[] }[] = [
   {
     id: "ai",
     title: "AI / ML",
-    items: [
-      "OpenAI",
-      "Gemini",
-      "LangChain",
-      "LangGraph",
-      "Multi-Agent Systems",
-      "Agentic Workflows",
-      "RAG",
-      "Prompt Engineering",
-      "Chainlit",
-      "Voice AI",
-      "Multimodal AI",
-    ],
+    items: ["OpenAI", "Gemini", "LangChain", "LangGraph", "Multi-Agent Systems", "Agentic Workflows", "RAG", "Prompt Engineering", "Chainlit", "Voice AI", "Multimodal AI"],
+  },
+  {
+    id: "devops",
+    title: "DevOps & Cloud",
+    featured: true,
+    items: ["Docker", "CI/CD", "AWS", "Vercel", "Git", "GitHub"],
   },
   {
     id: "frontend",
@@ -28,21 +22,11 @@ export const skillGroups = [
   {
     id: "backend",
     title: "Backend",
-    items: ["Python (FastAPI, Django, Flask)", "Node.js", "REST APIs", "Authentication"],
+    items: ["Python (FastAPI, Django, Flask)", "Node.js", "REST APIs", "Authentication", "Streamlit", "Resend", "Smart Contracts"],
   },
   {
     id: "databases",
     title: "Databases",
     items: ["PostgreSQL", "NeonDB", "MongoDB", "Firebase", "Vector Databases"],
-  },
-  {
-    id: "devops",
-    title: "DevOps & Tools",
-    items: ["Git", "GitHub", "Docker", "CI/CD", "AWS", "Vercel", "Streamlit", "Resend"],
-  },
-  {
-    id: "web3",
-    title: "Web3",
-    items: ["Smart Contracts"],
   },
 ];

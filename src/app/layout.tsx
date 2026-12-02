@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Instrument_Serif } from "next/font/google";
+import MotionProvider from "@/components/animations/MotionProvider";
+import RevealObserver from "@/components/animations/RevealObserver";
 import { seo, person, hero, socials, contact } from "@/data/site";
 import "./globals.css";
 
@@ -9,9 +11,11 @@ const geist = Geist({
   display: "swap",
 });
 
-const geistMono = Geist_Mono({
+const instrument = Instrument_Serif({
   subsets: ["latin"],
-  variable: "--font-geist-mono",
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-instrument",
   display: "swap",
 });
 
@@ -27,7 +31,7 @@ export const metadata: Metadata = {
   description: seo.description,
   applicationName: person.name,
   authors: [{ name: person.name }],
-  keywords: ["AI Engineer", "Full-Stack Developer", "LLM Agents", "RAG", "Multi-Agent Systems", "LangChain", "Next.js", "Karachi"],
+  keywords: ["Full-Stack AI Developer", "DevOps Engineer", "Forward Deployed AI Engineer", "AI Agents", "RAG", "Next.js", "Docker", "AWS", "Karachi"],
   openGraph: {
     type: "website",
     title: seo.title,
@@ -44,8 +48,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#08080A",
-  colorScheme: "dark",
+  themeColor: "#4A1420",
+  colorScheme: "light",
 };
 
 /**
@@ -66,13 +70,13 @@ const jsonLd = {
   email: `mailto:${contact.email}`,
   image: `${siteUrl}/profile.png`,
   address: { "@type": "PostalAddress", addressLocality: "Karachi", addressCountry: "PK" },
-  knowsAbout: ["LLM Agents", "Retrieval-Augmented Generation", "Multi-Agent Systems", "LangChain", "LangGraph", "Next.js", "FastAPI"],
+  knowsAbout: ["AI Agents", "Retrieval-Augmented Generation", "LangChain", "LangGraph", "Next.js", "FastAPI", "Docker", "CI/CD", "AWS"],
   sameAs: socials.map((s) => s.href),
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${geist.variable} ${geistMono.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${geist.variable} ${instrument.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
         <script
@@ -83,13 +87,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <a
           href="#main"
-          className="sr-only-focusable fixed left-4 top-4 z-[200] rounded-full bg-fg px-5 py-3 text-sm font-medium text-bg"
+          className="sr-only-focusable fixed left-4 top-4 z-[200] rounded-full bg-wine px-5 py-3 text-sm font-medium text-cream"
         >
           Skip to content
         </a>
-        <div className="backdrop" aria-hidden />
-        {children}
-        <div className="grain" aria-hidden />
+        <MotionProvider>{children}</MotionProvider>
+        <RevealObserver />
       </body>
     </html>
   );

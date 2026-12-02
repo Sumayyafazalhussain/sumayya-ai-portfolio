@@ -19,7 +19,7 @@ export default function Home() {
       <ClientEffects />
       <ScrollProgress />
       <Navbar />
-      <main id="main" tabIndex={-1} className="relative z-10 bg-bg outline-none">
+      <main id="main" tabIndex={-1} className="relative z-10 bg-cream outline-none">
         <Hero />
         <About />
         <Services />

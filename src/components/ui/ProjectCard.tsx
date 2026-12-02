@@ -1,112 +1,118 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { gsap } from "@/lib/gsap";
-import type { Project } from "@/data/projects";
-import ProjectPreview from "@/components/ui/ProjectPreview";
-import { ArrowIcon, GitHubIcon } from "@/components/ui/Icons";
+import type { PointerEvent } from "react";
+import { m, useMotionValue, useSpring, useTransform } from "framer-motion";
+import type { Project, ProjectCover } from "@/data/projects";
+import { ArrowIcon } from "@/components/ui/Icons";
 
-/** App-window project card: live preview, 3D tilt toward the pointer, "GitHub" cursor label. */
-export default function ProjectCard({ project, index }: { project: Project; index: number }) {
-  const outer = useRef<HTMLElement>(null);
-  const inner = useRef<HTMLDivElement>(null);
-  const isPlaceholder = project.github === "#";
+/** Abstract cover artwork in the site palette (one per `cover` value). */
+function Cover({ kind }: { kind: ProjectCover }) {
+  const common = "absolute inset-0 h-full w-full transition-transform duration-[1200ms] ease-[var(--ease-silk)] group-hover:scale-[1.06]";
+  switch (kind) {
+    case "orbit":
+      return (
+        <svg aria-hidden viewBox="0 0 400 250" className={common} preserveAspectRatio="xMidYMid slice">
+          <circle cx="290" cy="125" r="70" fill="#D9A6A9" opacity=".9" />
+          <ellipse cx="290" cy="125" rx="130" ry="44" fill="none" stroke="#F6EFE6" strokeOpacity=".35" transform="rotate(-18 290 125)" />
+          <ellipse cx="290" cy="125" rx="170" ry="70" fill="none" stroke="#F6EFE6" strokeOpacity=".15" transform="rotate(-18 290 125)" />
+          <circle cx="180" cy="160" r="10" fill="#F6EFE6" />
+        </svg>
+      );
+    case "grid":
+      return (
+        <svg aria-hidden viewBox="0 0 400 250" className={common} preserveAspectRatio="xMidYMid slice">
+          {Array.from({ length: 4 }).map((_, r) =>
+            Array.from({ length: 5 }).map((__, c) => (
+              <rect key={`${r}-${c}`} x={160 + c * 46} y={30 + r * 50} width="34" height="34" rx="9" fill={(r + c) % 3 === 0 ? "#D9A6A9" : "#F6EFE6"} opacity={(r + c) % 3 === 0 ? 0.9 : 0.12} />
+            )),
+          )}
+        </svg>
+      );
+    case "wave":
+      return (
+        <svg aria-hidden viewBox="0 0 400 250" className={common} preserveAspectRatio="xMidYMid slice">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <path key={i} d={`M0 ${150 + i * 16} C 100 ${90 + i * 16}, 220 ${210 + i * 16}, 400 ${120 + i * 16}`} fill="none" stroke={i === 2 ? "#D9A6A9" : "#F6EFE6"} strokeOpacity={i === 2 ? 1 : 0.22} strokeWidth={i === 2 ? 3 : 1.5} />
+          ))}
+          <circle cx="318" cy="70" r="26" fill="#D9A6A9" opacity=".85" />
+        </svg>
+      );
+    case "stack":
+      return (
+        <svg aria-hidden viewBox="0 0 400 250" className={common} preserveAspectRatio="xMidYMid slice">
+          {[0, 1, 2].map((i) => (
+            <rect key={i} x={170 + i * 34} y={44 + i * 34} width="170" height="110" rx="16" fill={i === 2 ? "#D9A6A9" : "#F6EFE6"} opacity={i === 2 ? 0.92 : 0.1 + i * 0.08} />
+          ))}
+        </svg>
+      );
+    case "bloom":
+      return (
+        <svg aria-hidden viewBox="0 0 400 250" className={common} preserveAspectRatio="xMidYMid slice">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <ellipse key={i} cx="290" cy="125" rx="80" ry="22" fill="#F6EFE6" opacity=".1" transform={`rotate(${i * 22.5} 290 125)`} />
+          ))}
+          <circle cx="290" cy="125" r="24" fill="#D9A6A9" />
+        </svg>
+      );
+  }
+}
 
-  useEffect(() => {
-    const el = outer.current!;
-    // pause the preview loops while off-screen
-    el.setAttribute("data-paused", "");
-    const io = new IntersectionObserver(([e]) =>
-      e.isIntersecting ? el.removeAttribute("data-paused") : el.setAttribute("data-paused", ""),
-    );
-    io.observe(el);
+/** Compact project card: tilts toward the pointer; "View Live" only when a live URL is set. */
+export default function ProjectCard({ project, index, wide }: { project: Project; index: number; wide?: boolean }) {
+  const rx = useMotionValue(0);
+  const ry = useMotionValue(0);
+  const rotateX = useSpring(useTransform(rx, (v) => v * -5), { stiffness: 180, damping: 20 });
+  const rotateY = useSpring(useTransform(ry, (v) => v * 6), { stiffness: 180, damping: 20 });
+  const live = project.liveUrl.trim() !== "";
 
-    const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!fine || reduced) return () => io.disconnect();
-    const rx = gsap.quickTo(inner.current, "rotateX", { duration: 0.9, ease: "power3.out" });
-    const ry = gsap.quickTo(inner.current, "rotateY", { duration: 0.9, ease: "power3.out" });
-    const move = (e: PointerEvent) => {
-      const r = el.getBoundingClientRect();
-      const px = (e.clientX - r.left) / r.width - 0.5;
-      const py = (e.clientY - r.top) / r.height - 0.5;
-      rx(-py * 9);
-      ry(px * 11);
-      inner.current!.style.setProperty("--mx", `${(px + 0.5) * 100}%`);
-      inner.current!.style.setProperty("--my", `${(py + 0.5) * 100}%`);
-    };
-    const leave = () => {
-      rx(0);
-      ry(0);
-    };
-    el.addEventListener("pointermove", move);
-    el.addEventListener("pointerleave", leave);
-    return () => {
-      io.disconnect();
-      el.removeEventListener("pointermove", move);
-      el.removeEventListener("pointerleave", leave);
-    };
-  }, []);
-
-  const num = String(index + 1).padStart(2, "0");
+  const onMove = (e: PointerEvent<HTMLElement>) => {
+    if (e.pointerType !== "mouse") return;
+    const r = e.currentTarget.getBoundingClientRect();
+    ry.set((e.clientX - r.left) / r.width - 0.5);
+    rx.set((e.clientY - r.top) / r.height - 0.5);
+  };
+  const reset = () => {
+    rx.set(0);
+    ry.set(0);
+  };
 
   return (
-    <article ref={outer} data-project className="group relative [perspective:1400px]" aria-labelledby={`project-${index}-title`}>
-      <div
-        ref={inner}
-        className="glass spotlight relative overflow-hidden rounded-[18px] transition-[border-color] duration-500 will-change-transform [transform-style:preserve-3d] group-hover:border-line-strong"
-      >
-        {/* window chrome */}
-        <div className="flex h-9 items-center gap-3 border-b border-line px-4">
-          <span className="flex gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-line-strong transition-colors duration-500 group-hover:bg-rose/80" />
-            <span className="h-2 w-2 rounded-full bg-line-strong transition-colors delay-75 duration-500 group-hover:bg-[#D197E0]" />
-            <span className="h-2 w-2 rounded-full bg-line-strong transition-colors delay-150 duration-500 group-hover:bg-orchid/80" />
-          </span>
-          <span className="mono truncate text-[0.68rem] text-muted">
-            project-{num} / {project.preview}
-          </span>
-          <span className="mono ml-auto text-[0.68rem] text-muted">{project.year}</span>
-        </div>
-
-        <div aria-hidden className="relative aspect-[16/9] border-b border-line bg-bg/40">
-          <div className="grid-lines absolute inset-0 opacity-40 [mask-image:radial-gradient(80%_80%_at_50%_50%,#000,transparent)]" />
-          <div className="relative h-full">
-            <ProjectPreview kind={project.preview} />
-          </div>
-        </div>
-
-        <div className="p-5 md:p-6">
-          <div className="flex items-baseline gap-3">
-            <span className="mono text-[0.75rem] text-dim">{num}</span>
-            <h3 id={`project-${index}-title`} className="text-[1.35rem] font-semibold tracking-[-0.03em] text-fg md:text-[1.5rem]">
-              {project.title}
-            </h3>
-          </div>
-          <p className="mt-2.5 max-w-[48ch] text-[0.95rem] leading-relaxed text-muted">{project.description}</p>
-          <ul className="mt-5 flex flex-wrap gap-1.5" aria-label="Tech stack">
-            {project.tags.map((t) => (
-              <li key={t} className="mono rounded-md border border-line bg-bg/50 px-2 py-1 text-[0.68rem] text-fg/80">
-                {t}
-              </li>
-            ))}
-          </ul>
-          <a
-            href={project.github}
-            data-cursor="GitHub"
-            {...(isPlaceholder ? {} : { target: "_blank", rel: "noopener noreferrer" })}
-            onClick={(e) => {
-              if (isPlaceholder) e.preventDefault();
-            }}
-            aria-label={`View ${project.title} ${num} on GitHub${isPlaceholder ? " (link coming soon)" : " (opens in a new tab)"}`}
-            className="mt-6 inline-flex items-center gap-2 text-[0.9rem] font-medium text-fg after:absolute after:inset-0 after:content-['']"
-          >
-            <GitHubIcon className="h-4 w-4" />
-            <span className="link-underline">View on GitHub</span>
-            <ArrowIcon className="h-3.5 w-3.5 transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-          </a>
-        </div>
+    <m.article
+      onPointerMove={onMove}
+      onPointerLeave={reset}
+      style={{ rotateX, rotateY, transformPerspective: 1000 }}
+      data-cursor={live ? "View Live" : undefined}
+      className="group relative flex h-full flex-col rounded-[24px] border border-line bg-sand p-3 transition-[border-color,box-shadow] duration-500 hover:border-pink hover:shadow-[0_30px_60px_-36px_rgb(107_31_46/0.55)]"
+    >
+      <div className={`deep-surface relative overflow-hidden rounded-[18px] ${wide ? "aspect-[16/9] lg:aspect-[2.2/1]" : "aspect-[16/9]"}`}>
+        <Cover kind={project.cover} />
+        <span className="font-display absolute left-5 top-4 text-[2.4rem] leading-none text-cream">{String(index + 1).padStart(2, "0")}</span>
+        <span className="absolute bottom-4 left-5 text-[0.8rem] text-cream-dim">{project.year}</span>
       </div>
-    </article>
+      <div className="flex flex-1 flex-col px-3 pb-3 pt-5">
+        <h3 className="font-display text-[1.75rem] leading-tight text-wine">{project.title}</h3>
+        <p className="mt-2 text-[0.96rem] leading-relaxed text-muted">{project.description}</p>
+        <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Tech stack">
+          {project.tags.map((t) => (
+            <li key={t} className="rounded-full border border-line-strong bg-cream px-2.5 py-0.5 text-[0.8rem] text-ink">
+              {t}
+            </li>
+          ))}
+        </ul>
+        {live && (
+          <a
+            href={project.liveUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`View ${project.title} live (opens in a new tab)`}
+            data-cursor="View Live"
+            className="mt-5 inline-flex h-10 items-center gap-2 self-start rounded-full bg-wine px-5 text-[0.88rem] font-medium text-cream transition-colors duration-300 hover:bg-deep"
+          >
+            View Live
+            <ArrowIcon className="h-3.5 w-3.5 -rotate-45" />
+          </a>
+        )}
+      </div>
+    </m.article>
   );
 }

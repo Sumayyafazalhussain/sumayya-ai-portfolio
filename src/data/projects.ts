@@ -2,27 +2,26 @@
  * 05 Projects — HOW TO EDIT
  * -------------------------------------------------------------------------
  * Each object below is one project card. To replace a placeholder:
- *   title       → the project name, e.g. "Utility Bill Decoder"
+ *   title       → the project name
  *   description → 1–2 lines: what it does and which business problem it solves
  *   year        → e.g. "2026"
  *   tags        → the real tech stack, e.g. ["Python", "Gemini", "Streamlit"]
- *   github      → the full repo URL, e.g. "https://github.com/you/repo"
- *                 (while it is "#", the button stays on this page)
- *   preview     → the live animated preview inside the app window:
- *                 "terminal" | "agents" | "dashboard" | "chat" | "pipeline"
+ *   liveUrl     → ADD YOUR LIVE LINK HERE, e.g. "https://my-app.vercel.app"
+ *                 (while it is "", the "View Live" button is hidden)
+ *   cover       → the abstract cover artwork: "orbit" | "grid" | "wave" | "stack" | "bloom"
  * To add a project, copy one object, paste it at the end and edit it.
  * To remove one, delete its object. Numbers (01, 02…) update automatically.
  */
 
-export type ProjectPreview = "terminal" | "agents" | "dashboard" | "chat" | "pipeline";
+export type ProjectCover = "orbit" | "grid" | "wave" | "stack" | "bloom";
 
 export type Project = {
   title: string;
   description: string;
   year: string;
   tags: string[];
-  github: string;
-  preview: ProjectPreview;
+  liveUrl: string;
+  cover: ProjectCover;
 };
 
 export const projects: Project[] = [
@@ -31,44 +30,39 @@ export const projects: Project[] = [
     description: "Short description of what this project does and the business problem it solves.",
     year: "2025",
     tags: ["Next.js", "Python", "LangChain"],
-    github: "#",
-    preview: "terminal",
+    liveUrl: "",
+    cover: "orbit",
   },
   {
     title: "Project Title",
     description: "Short description of what this project does and the business problem it solves.",
     year: "2025",
     tags: ["LangGraph", "OpenAI", "Next.js"],
-    github: "#",
-    preview: "agents",
+    liveUrl: "",
+    cover: "grid",
   },
   {
     title: "Project Title",
     description: "Short description of what this project does and the business problem it solves.",
     year: "2025",
     tags: ["React", "Node.js", "MongoDB"],
-    github: "#",
-    preview: "dashboard",
+    liveUrl: "",
+    cover: "wave",
   },
   {
     title: "Project Title",
     description: "Short description of what this project does and the business problem it solves.",
     year: "2025",
     tags: ["Python", "FastAPI", "RAG"],
-    github: "#",
-    preview: "chat",
+    liveUrl: "",
+    cover: "stack",
   },
   {
     title: "Project Title",
     description: "Short description of what this project does and the business problem it solves.",
     year: "2025",
     tags: ["Python", "Automation", "Gemini"],
-    github: "#",
-    preview: "pipeline",
+    liveUrl: "",
+    cover: "bloom",
   },
 ];
-
-export const moreOnGithub = {
-  label: "More on GitHub",
-  href: "https://github.com/Sumayyafazalhussain",
-};

@@ -1,25 +1,14 @@
 "use client";
 
-import { useRef } from "react";
-import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { m, useScroll, useSpring } from "framer-motion";
 
-/** A thin accent-gradient line across the top that tracks page progress. */
+/** Thin dusty-pink → burgundy line across the top that tracks page progress. */
 export default function ScrollProgress() {
-  const bar = useRef<HTMLDivElement>(null);
-
-  useGSAP(() => {
-    const set = gsap.quickSetter(bar.current, "scaleX");
-    const st = ScrollTrigger.create({
-      start: 0,
-      end: "max",
-      onUpdate: (self) => set(self.progress),
-    });
-    return () => st.kill();
-  });
-
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 200, damping: 40, restDelta: 0.001 });
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[80] h-[2px]">
-      <div ref={bar} className="bg-accent h-full origin-left" style={{ transform: "scaleX(0)" }} />
+    <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[110] h-[3px]">
+      <m.div style={{ scaleX }} className="h-full origin-left bg-[linear-gradient(90deg,var(--color-pink),var(--color-wine))]" />
     </div>
   );
 }

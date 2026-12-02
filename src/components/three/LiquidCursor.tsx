@@ -86,8 +86,8 @@ export default function LiquidCursor() {
     bindQuad(gl, prog);
     const u = uniforms(gl, prog, ["u_half", "u_trail", "u_trailR", "u_box", "u_round", "u_dir", "u_stretch", "u_color", "u_color2", "u_alpha", "u_ring"]);
     gl.uniform1f(u.u_half, SIZE / 2);
-    gl.uniform3fv(u.u_color, rgb("#F59AC2"));
-    gl.uniform3fv(u.u_color2, rgb("#B794F6"));
+    gl.uniform3fv(u.u_color, rgb("#D9A6A9"));
+    gl.uniform3fv(u.u_color2, rgb("#9A5560"));
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
@@ -290,7 +290,7 @@ export default function LiquidCursor() {
       <div
         ref={labelEl}
         data-on=""
-        className="absolute left-0 top-0 flex h-11 items-center justify-center rounded-full bg-accent text-[0.8rem] font-medium tracking-[0.01em] text-bg shadow-[0_8px_30px_-6px_rgb(183_148_246/0.6)] opacity-0 transition-[opacity,scale] duration-300 ease-[var(--ease-silk)] [scale:0.4] data-[on=1]:opacity-100 data-[on=1]:[scale:1]"
+        className="absolute left-0 top-0 flex h-11 items-center justify-center rounded-full bg-wine text-[0.8rem] font-medium tracking-[0.01em] text-cream shadow-[0_8px_30px_-8px_rgb(107_31_46/0.6)] opacity-0 transition-[opacity,scale] duration-300 ease-[var(--ease-silk)] [scale:0.4] data-[on=1]:opacity-100 data-[on=1]:[scale:1]"
       >
         <span ref={labelText} className="whitespace-nowrap px-5" />
       </div>

@@ -1,152 +1,65 @@
-"use client";
-
-import { useRef, useState } from "react";
 import Image from "next/image";
-import { gsap, SplitText, useGSAP, MQ } from "@/lib/gsap";
-import { onIntro } from "@/lib/intro";
-import { hero, person, socials } from "@/data/site";
+import type { CSSProperties } from "react";
+import { person, hero, socials } from "@/data/site";
 import MagneticButton from "@/components/ui/MagneticButton";
-import Marquee from "@/components/ui/Marquee";
-import RagDemo from "@/components/ui/RagDemo";
-import Scramble from "@/components/animations/Scramble";
-import { ArrowIcon, MapPinIcon, SocialIcon } from "@/components/ui/Icons";
+import Lazy3D from "@/components/three/Lazy3D";
+import Doodle from "@/components/animations/Doodle";
+import { ArrowIcon, MapPinIcon, SocialIcon, SparkIcon } from "@/components/ui/Icons";
+
+/** Splits a line into chars that rise out of a mask (CSS animation, staggered by --i). */
+function KineticLine({ text, start, className = "" }: { text: string; start: number; className?: string }) {
+  return (
+    <span className={`block overflow-hidden pb-[0.08em] ${className}`}>
+      {Array.from(text).map((ch, i) => (
+        <span key={i} className="kin-char" style={{ "--i": start + i } as CSSProperties}>
+          {ch === " " ? " " : ch}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+const d = (s: number) => ({ "--d": `${s}s` }) as CSSProperties;
 
 export default function Hero() {
-  const root = useRef<HTMLElement>(null);
-  const name = useRef<HTMLHeadingElement>(null);
-  const [decode, setDecode] = useState(false);
-  const [photoSrc, setPhotoSrc] = useState(hero.photo.cutout);
-
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-
-      mm.add(MQ.motion, () => {
-        const h1 = name.current!;
-        const split = SplitText.create(h1.querySelectorAll("[data-line]"), {
-          type: "lines,chars",
-          charsClass: "inline-block will-change-transform",
-          mask: "lines",
-          aria: "none",
-        });
-        gsap.set(split.chars, { yPercent: 110 });
-
-        let off = () => {};
-        const unsub = onIntro(() => {
-          const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
-          // explicit fromTo: CSS hides these before paint, so .from() would capture opacity 0 as the end state
-          tl.set("[data-hero-name]", { opacity: 1 })
-            .fromTo("[data-hero-badge]", { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 1 }, 0)
-            .to(split.chars, { yPercent: 0, duration: 1.3, stagger: 0.028 }, 0.05)
-            .add(() => setDecode(true), 0.45)
-            .fromTo("[data-hero-rise]", { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 1.1, stagger: 0.07 }, 0.35)
-            .fromTo("[data-hero-photo]", { opacity: 0, scale: 1.04, y: 30 }, { opacity: 1, scale: 1, y: 0, duration: 1.8, ease: "power3.out" }, 0.1)
-            .from("[data-hero-rim]", { opacity: 0, duration: 2.2, ease: "power2.out" }, 0.6)
-            .fromTo("[data-hero-demo]", { y: 80, opacity: 0 }, { y: 0, opacity: 1, duration: 1.6 }, 0.55)
-            // drop the split so the name becomes one gradient-clippable text run
-            .add(() => {
-              split.revert();
-              h1.dataset.live = "1";
-              off = shimmer(h1);
-            });
-        });
-
-        // the demo window rises out of a tilt as it scrolls toward the centre
-        gsap.fromTo(
-          "[data-hero-tilt]",
-          { rotateX: 16, scale: 0.94, transformOrigin: "50% 0%" },
-          {
-            rotateX: 0,
-            scale: 1,
-            ease: "none",
-            scrollTrigger: { trigger: "[data-hero-demo]", start: "top bottom", end: "top 30%", scrub: 0.6 },
-          },
-        );
-        gsap.to("[data-hero-photo-inner]", {
-          yPercent: 8,
-          ease: "none",
-          scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: true },
-        });
-
-        return () => {
-          unsub();
-          off();
-          split.revert();
-        };
-      });
-
-      mm.add(MQ.reduced, () => {
-        onIntro(() => setDecode(true));
-      });
-    },
-    { scope: root },
-  );
-
+  const [first, second] = person.nameLines;
   return (
-    <section
-      ref={root}
-      id="top"
-      aria-labelledby="hero-name"
-      className="relative overflow-hidden pt-24 md:pt-28"
-    >
-      <HeroBackdrop />
-
-      <div className="relative mx-auto grid max-w-[1440px] grid-cols-1 gap-y-8 px-5 md:px-8 lg:grid-cols-12 lg:gap-x-8">
+    <section id="top" aria-label="Introduction" className="deep-surface on-deep relative overflow-hidden">
+      <div className="relative mx-auto grid max-w-[1320px] items-center gap-10 px-5 pb-14 pt-28 md:px-8 lg:min-h-[min(100svh,900px)] lg:grid-cols-[1.08fr_0.92fr] lg:gap-6 lg:pb-16 lg:pt-32">
         {/* copy */}
-        <div className="relative z-10 flex flex-col justify-center lg:col-span-7 lg:py-10">
-          <p data-hero-fade data-hero-badge className="flex flex-wrap items-center gap-3">
-            <span className="glass inline-flex items-center gap-2 rounded-full py-1.5 pl-2.5 pr-3.5 text-[0.8rem] text-fg">
-              <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-rose" />
-              {hero.availability}
-            </span>
-            <span className="inline-flex items-center gap-1.5 text-[0.8rem] text-muted">
-              <MapPinIcon className="h-3.5 w-3.5" />
-              {person.location}
-            </span>
+        <div className="relative z-10">
+          <p className="hero-in inline-flex items-center gap-2.5 rounded-full border border-cream/20 bg-cream/[0.06] py-1.5 pl-3 pr-4 text-[0.82rem] text-cream" style={d(0)}>
+            <span className="pulse-dot h-2 w-2 rounded-full bg-pink" />
+            {hero.availability}
           </p>
 
-          <h1
-            ref={name}
-            id="hero-name"
-            data-hero-fade
-            data-hero-name
-            className="hero-name mt-7 text-[clamp(3.1rem,7.6vw,7.4rem)] font-semibold leading-[0.92] tracking-[-0.055em] md:mt-9"
-          >
+          <h1 className="font-display mt-7 text-[clamp(3.3rem,6.9vw,6.9rem)] leading-[0.94] text-cream">
             <span className="sr-only">{person.name}</span>
-            {person.nameLines.map((line) => (
-              <span key={line} aria-hidden data-line className="block pb-[0.06em]">
-                {line}
-              </span>
-            ))}
+            <span aria-hidden>
+              <KineticLine text={first} start={0} />
+              <KineticLine text={second} start={first.length} className="italic" />
+            </span>
           </h1>
 
-          <p data-hero-fade data-hero-rise className="mt-6 text-[clamp(1.15rem,1.9vw,1.6rem)] font-medium tracking-[-0.02em] text-fg">
+          <p className="hero-in mt-7 max-w-[30ch] text-[clamp(1.15rem,1.7vw,1.5rem)] font-medium leading-snug tracking-[-0.01em] text-cream" style={d(0.35)}>
             {hero.role}
           </p>
-
-          <p data-hero-fade data-hero-rise className="mono mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.78rem] text-muted md:text-[0.84rem]">
-            {hero.focus.map((f, i) => (
-              <span key={f} className="inline-flex items-center gap-2">
-                {i > 0 && <span aria-hidden className="text-dim">·</span>}
-                <Scramble text={f} play={decode} delay={i * 140} className="hover:text-fg" />
-              </span>
-            ))}
+          <p className="hero-in relative mt-3 inline-block font-display text-[clamp(1.5rem,2.3vw,2.05rem)] italic leading-tight text-pink" style={d(0.45)}>
+            {hero.subline}
+            <Doodle kind="underline" className="absolute -bottom-2 left-0 h-3 w-full" delay={1.6} />
           </p>
 
-          <p data-hero-fade data-hero-rise className="mt-7 max-w-[34ch] text-[1.05rem] leading-relaxed text-muted md:text-[1.15rem]">
-            {hero.tagline}
+          <p className="hero-in mt-6 flex items-center gap-2 text-[0.95rem] text-cream-dim" style={d(0.52)}>
+            <MapPinIcon className="h-4 w-4 text-pink" />
+            {person.location}
           </p>
 
-          <div data-hero-fade data-hero-rise className="mt-9 flex flex-wrap items-center gap-3">
-            <MagneticButton
-              label={hero.primaryCta.label}
-              href={hero.primaryCta.href}
-              icon={<ArrowIcon className="h-4 w-4 rotate-90 transition-transform duration-500 group-hover:rotate-[135deg]" />}
-            />
-            <MagneticButton label={hero.secondaryCta.label} href={hero.secondaryCta.href} variant="ghost" cursor="Hire" />
+          <div className="hero-in mt-9 flex flex-wrap items-center gap-3" style={d(0.6)}>
+            <MagneticButton label={hero.primaryCta.label} href={hero.primaryCta.href} tone="cream" cursor="Projects" icon={<ArrowIcon className="h-4 w-4" />} />
+            <MagneticButton label={hero.secondaryCta.label} href={hero.secondaryCta.href} tone="outline-cream" cursor="Hire" />
           </div>
 
-          <ul data-hero-fade data-hero-rise className="mt-9 flex items-center gap-2" aria-label="Social profiles">
+          <ul className="hero-in mt-9 flex items-center gap-2" style={d(0.7)} aria-label="Social profiles">
             {socials.map((s) => (
               <li key={s.id}>
                 <a
@@ -154,106 +67,58 @@ export default function Hero() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`${s.label} (opens in a new tab)`}
-                  className="group flex h-10 w-10 items-center justify-center rounded-full border border-line text-muted transition-colors duration-300 hover:border-orchid/50 hover:text-fg"
+                  data-cursor-hover
+                  className="flex h-11 w-11 items-center justify-center rounded-full border border-cream/20 text-cream-dim transition-[color,border-color,background-color,transform] duration-300 hover:-translate-y-0.5 hover:border-pink hover:bg-pink/10 hover:text-cream"
                 >
-                  <SocialIcon id={s.id} className="h-[1.05rem] w-[1.05rem] transition-transform duration-500 group-hover:-translate-y-0.5" />
+                  <SocialIcon id={s.id} className="h-[1.05rem] w-[1.05rem]" />
                 </a>
               </li>
             ))}
           </ul>
         </div>
 
-        {/* portrait with accent rim light */}
-        <div data-hero-fade data-hero-photo className="relative mx-auto w-full max-w-[420px] lg:col-span-5 lg:max-w-none">
-          <div className="relative aspect-[1122/1402] w-full">
-            <div
-              data-hero-rim
-              aria-hidden
-              className="absolute inset-[6%_-6%_12%_-6%] bg-[radial-gradient(50%_45%_at_50%_42%,rgb(183_148_246/0.28),rgb(245_154_194/0.1)_45%,transparent_72%)]"
-            />
-            <div
-              data-hero-rim
-              aria-hidden
-              className="absolute left-1/2 top-[8%] h-[62%] w-[62%] -translate-x-1/2 rounded-full border border-orchid/15"
-            />
-            <div data-hero-photo-inner className="absolute inset-0 [mask-image:linear-gradient(to_bottom,#000_70%,transparent_98%)]">
+        {/* portrait + 3D */}
+        <div className="relative mx-auto aspect-[10/11] w-full max-w-[560px] lg:max-w-none">
+          {/* soft halo */}
+          <div aria-hidden className="absolute left-1/2 top-[8%] h-[80%] w-[70%] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(217_166_169/0.3),transparent)]" />
+          {/* arch portrait */}
+          <div className="hero-photo-in absolute bottom-0 left-1/2 aspect-[4/5] w-[64%] -translate-x-1/2">
+            <div className="absolute inset-0 overflow-hidden rounded-t-full rounded-b-[32px] bg-[linear-gradient(180deg,#EBCBC9_0%,#D9A6A9_55%,#B97C82_100%)] shadow-[0_40px_80px_-30px_rgb(0_0_0/0.6),0_0_0_1px_rgb(246_239_230/0.14),0_0_60px_-10px_rgb(217_166_169/0.45)]">
               <Image
-                src={photoSrc}
+                src={hero.photo.cutout}
                 alt={hero.photo.alt}
                 fill
                 preload
                 quality={90}
-                sizes="(min-width: 1024px) 40vw, 420px"
-                onError={() => setPhotoSrc(hero.photo.original)}
-                className="object-contain object-bottom [filter:drop-shadow(-5px_-3px_10px_rgb(245_154_194/0.35))_drop-shadow(6px_-2px_14px_rgb(183_148_246/0.4))]"
+                sizes="(min-width: 1024px) 30vw, 64vw"
+                className="object-cover object-top"
               />
+              {/* rim light */}
+              <div aria-hidden className="pointer-events-none absolute inset-0 rounded-t-full rounded-b-[32px] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.25),inset_10px_0_40px_-20px_rgb(255_240_235/0.7)]" />
             </div>
+            <Doodle kind="sparkle" className="absolute -left-6 top-[18%] h-7 w-7" delay={2} strokeWidth={1.5} />
+            <Doodle kind="sparkle" className="absolute -right-4 top-[42%] h-4 w-4" delay={2.3} strokeWidth={1.5} />
           </div>
+          {/* floating objects: canvas sits on the edges, objects are placed outside the face's column */}
+          <Lazy3D variant="hero" className="absolute inset-0 z-20" />
         </div>
       </div>
 
-      {/* centrepiece: RAG system in action */}
-      <div data-hero-fade data-hero-demo className="relative mx-auto mt-6 max-w-[1240px] px-4 md:mt-4 md:px-8 [perspective:1600px]">
-        <div aria-hidden className="pointer-events-none absolute inset-x-[10%] -top-10 h-40 bg-[radial-gradient(50%_60%_at_50%_100%,rgb(183_148_246/0.18),transparent)]" />
-        <div className="mb-4 flex items-center justify-between gap-4 px-1">
-          <p className="label">
-            <span className="text-fg">RAG</span> system in action
-          </p>
-          <p className="label hidden sm:block">query → embed → retrieve → generate</p>
+      {/* marquee */}
+      <div aria-hidden className="marquee relative border-t border-cream/10 py-5">
+        <div className="marquee-track flex w-max">
+          {[0, 1].map((k) => (
+            <ul key={k} className="flex shrink-0 items-center">
+              {hero.marquee.map((t) => (
+                <li key={t} className="flex items-center">
+                  <span className="font-display px-7 text-[clamp(1.35rem,2vw,1.8rem)] italic text-cream/85">{t}</span>
+                  <SparkIcon className="h-3.5 w-3.5 text-pink" />
+                </li>
+              ))}
+            </ul>
+          ))}
         </div>
-        <div data-hero-tilt className="will-change-transform">
-          <RagDemo />
-        </div>
-      </div>
-
-      <div className="relative mt-20 md:mt-28">
-        <Marquee items={hero.marquee} label="Focus areas" />
       </div>
     </section>
-  );
-}
-
-/** Pointer-reactive gradient shimmer across the name (runs after the intro). */
-function shimmer(el: HTMLElement) {
-  const p = { x: -30, y: 50 };
-  const apply = () => {
-    el.style.setProperty("--sx", p.x + "%");
-    el.style.setProperty("--sy", p.y + "%");
-  };
-  if (!window.matchMedia(MQ.fine).matches) {
-    gsap.fromTo(p, { x: -30 }, { x: 130, duration: 2.4, ease: "power2.inOut", onUpdate: apply });
-    return () => {};
-  }
-  const xTo = gsap.quickTo(p, "x", { duration: 0.9, ease: "power3.out", onUpdate: apply });
-  const yTo = gsap.quickTo(p, "y", { duration: 0.9, ease: "power3.out", onUpdate: apply });
-  apply();
-  // one sweep after the intro, then the light follows the pointer
-  gsap.to(p, { x: 120, duration: 2.2, ease: "power2.inOut", onUpdate: apply });
-  const move = (e: PointerEvent) => {
-    const r = el.getBoundingClientRect();
-    xTo(((e.clientX - r.left) / r.width) * 100);
-    yTo(((e.clientY - r.top) / r.height) * 100);
-  };
-  window.addEventListener("pointermove", move, { passive: true });
-  return () => window.removeEventListener("pointermove", move);
-}
-
-/** Light beams travelling along faint grid lines. */
-function HeroBackdrop() {
-  return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-      <div className="grid-lines absolute inset-0 [mask-image:radial-gradient(70%_55%_at_50%_30%,#000_20%,transparent_80%)]" />
-      {[18, 50, 82].map((left, i) => (
-        <div key={left} className="absolute top-0 h-[70%] w-px overflow-hidden" style={{ left: `${left}%` }}>
-          <div
-            className="beam-y h-24 w-px bg-[linear-gradient(to_bottom,transparent,rgb(245_154_194/0.7),rgb(183_148_246/0.9),transparent)]"
-            style={{ animationDelay: `${i * 1.7}s`, animationDuration: `${6 + i}s` }}
-          />
-        </div>
-      ))}
-      <div className="absolute left-0 right-0 top-[38%] h-px overflow-hidden">
-        <div className="beam-x h-px w-1/4 bg-[linear-gradient(to_right,transparent,rgb(183_148_246/0.6),transparent)]" style={{ animationDuration: "7s" }} />
-      </div>
-    </div>
   );
 }

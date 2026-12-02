@@ -12,10 +12,8 @@ export const person = {
 };
 
 export const hero = {
-  role: "AI Engineer & Full-Stack Developer",
-  /** These words "decode" (scramble → resolve) as the hero appears. */
-  focus: ["Forward Deployed Engineer", "LLM Agents", "RAG", "Multi-Agent Systems"],
-  tagline: "I build AI systems and complete digital businesses, end to end.",
+  role: "Full-Stack AI Developer & DevOps Engineer",
+  subline: "Forward Deployed AI Engineer",
   availability: "Available for freelance work",
   primaryCta: { label: "View Projects", href: "#projects" },
   secondaryCta: { label: "Hire Me", href: "#contact" },
@@ -25,18 +23,16 @@ export const hero = {
     original: "/profile.png",
     alt: "Portrait of Sumayya Fazal Hussain in a burgundy blazer",
   },
-  /** Velocity marquee under the hero. */
+  /** The marquee under the hero. */
   marquee: [
-    "LLM Agents",
-    "RAG",
-    "Multi-Agent Systems",
-    "LangGraph",
-    "Vector Search",
-    "Voice AI",
-    "Multimodal AI",
-    "Agentic Workflows",
-    "Forward Deployed",
-    "Full-Stack",
+    "AI-Powered Web Apps",
+    "AI Chatbots & Assistants",
+    "AI Agents & Automation",
+    "Full-Stack Development",
+    "Mobile Apps",
+    "Complete Business Builds",
+    "DevOps & Cloud",
+    "AI Consulting",
   ],
 };
 
@@ -84,7 +80,7 @@ export const footer = {
 };
 
 export const seo = {
-  title: "Sumayya Fazal Hussain — AI Engineer & Full-Stack Developer",
+  title: "Sumayya Fazal Hussain — Full-Stack AI Developer & DevOps Engineer",
   description:
-    "AI Engineer and Full-Stack Developer in Karachi. LLM agents, RAG and multi-agent systems, plus complete digital businesses built end to end: website, backend, AI automation, dashboards and deployment.",
+    "Full-Stack AI Developer & DevOps Engineer in Karachi, working as a Forward Deployed AI Engineer. AI-powered web apps, chatbots, agents and complete digital businesses, built and deployed end to end.",
 };

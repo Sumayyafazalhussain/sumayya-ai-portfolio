@@ -1,13 +1,10 @@
 /**
- * 04 Experience — rendered as a git log. Ordered by most recent activity
- * (ongoing freelance work first, then the newest-starting roles).
- * `hash` is decorative (a short commit-style id).
+ * 04 Experience. Ordered by most recent activity (ongoing freelance work first).
  */
 
 export const experience = [
   {
-    hash: "a3f9c21",
-    role: "Freelance AI & Full-Stack Developer",
+    role: "Freelance Full-Stack AI Developer",
     company: "Freelance",
     location: "Karachi",
     period: "02/2023 – Present",
@@ -22,7 +19,6 @@ export const experience = [
     ],
   },
   {
-    hash: "7be04d8",
     role: "Python & AI/ML Engineer",
     company: "Meta Frolic Labs Pvt. Ltd",
     location: "Karachi",
@@ -36,13 +32,12 @@ export const experience = [
     ],
   },
   {
-    hash: "1c6e5a0",
-    role: "AI Developer Intern",
+    role: "AI Intern",
     company: "10Pearls",
     location: "",
     period: "Oct 2025",
     duration: "1 month",
     current: false,
-    points: ["Built an AI-powered application during the engagement."],
+    points: ["Built an AI-powered application."],
   },
 ];

@@ -1,4 +1,5 @@
 import type { SVGProps } from "react";
+import type { ServiceIconName } from "@/data/services";
 import type { SocialId } from "@/data/site";
 
 type P = SVGProps<SVGSVGElement>;
@@ -74,13 +75,6 @@ export const DownloadIcon = (p: P) => (
   </svg>
 );
 
-export const SearchIcon = (p: P) => (
-  <svg {...base(p)} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round">
-    <circle cx="11" cy="11" r="6.5" />
-    <path d="m16 16 4 4" />
-  </svg>
-);
-
 export const MapPinIcon = (p: P) => (
   <svg {...base(p)} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
     <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z" />
@@ -104,3 +98,48 @@ export function SocialIcon({ id, ...p }: P & { id: SocialId }) {
       return <WhatsAppIcon {...p} />;
   }
 }
+
+/* ───────── Service line icons (1.5px strokes, 32px grid) ───────── */
+
+const PATHS: Record<ServiceIconName, string[]> = {
+  webapp: ["M4 7.5h24v17H4z", "M4 11.5h24", "M7 9.5h.01M9.5 9.5h.01", "M12.5 16.5l3 3 5-6", "M9 21h6"],
+  chat: ["M5 7h17a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-9l-5 4v-4H5a3 3 0 0 1-3-3v-8a3 3 0 0 1 3-3z", "M9.5 14h.01M13.5 14h.01M17.5 14h.01", "M27 11.5c1.6.6 3 2 3 4.5v7l-3-2"],
+  agent: ["M16 4v4", "M9 8h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3v-9a3 3 0 0 1 3-3z", "M12 14.5v1.5M20 14.5v1.5", "M13 19.5c1.8 1.2 4.2 1.2 6 0", "M3 14v4M29 14v4", "M11 23v5M21 23v5"],
+  code: ["M11 9l-7 7 7 7", "M21 9l7 7-7 7", "M18.5 6l-5 20"],
+  mobile: ["M10 3h12a2 2 0 0 1 2 2v22a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z", "M14 25.5h4", "M12 9h8M12 13h5"],
+  business: ["M4 13l3-7h18l3 7", "M4 13a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0", "M6 16v11h20V16", "M13 27v-6h6v6"],
+  cloud: ["M9 23a6 6 0 0 1-.8-11.95A8 8 0 0 1 23.6 10 6.5 6.5 0 0 1 24 23z", "M16 14v7", "M13 18l3 3 3-3"],
+  consult: ["M16 4a8 8 0 0 0-4.5 14.6V22h9v-3.4A8 8 0 0 0 16 4z", "M12.5 26h7", "M14 29h4", "M16 9.5l1.2 2.6 2.8.3-2.1 1.9.6 2.8-2.5-1.4-2.5 1.4.6-2.8-2.1-1.9 2.8-.3z"],
+};
+
+export function ServiceIcon({ name, ...p }: P & { name: ServiceIconName }) {
+  return (
+    <svg viewBox="0 0 32 32" aria-hidden focusable={false} fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" {...p}>
+      {PATHS[name].map((d) => (
+        <path key={d} d={d} />
+      ))}
+    </svg>
+  );
+}
+
+export const SparkIcon = (p: P) => (
+  <svg {...base(p)} fill="currentColor">
+    <path d="M12 1.5c.6 5.6 3.3 8.4 9 9-5.7.6-8.4 3.4-9 9-.6-5.6-3.3-8.4-9-9 5.7-.6 8.4-3.4 9-9Z" />
+  </svg>
+);
+
+export const CapIcon = (p: P) => (
+  <svg {...base(p)} fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
+    <path d="M2 9l10-4.5L22 9l-10 4.5z" />
+    <path d="M6 11v5c2 1.8 4 2.5 6 2.5s4-.7 6-2.5v-5" />
+    <path d="M22 9v5" />
+  </svg>
+);
+
+export const AwardIcon = (p: P) => (
+  <svg {...base(p)} fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="12" cy="9" r="6" />
+    <path d="M9 14.2 7.5 22l4.5-2.5 4.5 2.5-1.5-7.8" />
+    <path d="m9.6 9 1.7 1.7 3.2-3.4" />
+  </svg>
+);

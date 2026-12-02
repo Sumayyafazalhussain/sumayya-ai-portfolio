@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { nav, hireCta, person, socials } from "@/data/site";
 import { scrollState, scrollToTarget } from "@/lib/scroll";
 import MagneticButton from "@/components/ui/MagneticButton";
@@ -110,42 +110,37 @@ export default function Navbar() {
 
   return (
     <>
-      <motion.header
+      <m.header
         initial={false}
         animate={{ y: hidden && !open ? "-120%" : "0%" }}
         transition={{ duration: 0.7, ease: EASE }}
         className="fixed inset-x-0 top-0 z-[100]"
       >
-        <div
-          aria-hidden
-          className={`absolute inset-0 border-b transition-[background-color,border-color,opacity] duration-700 ${
-            scrolled && !open ? "border-line/80 bg-bg/80 backdrop-blur-md" : "border-transparent bg-transparent"
-          }`}
-        />
-        <nav aria-label="Primary" className="relative mx-auto flex h-16 max-w-[1440px] items-center justify-between px-5 md:h-[4.5rem] md:px-8">
-          <Logo className="-ml-1 px-1 py-1" />
+        <nav aria-label="Primary" className="relative mx-auto mt-3 flex h-14 max-w-[1320px] items-center justify-between px-3 md:mt-4 md:px-8">
+          <span className={`flex h-12 items-center rounded-full border px-4 backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-500 ${scrolled || open ? "border-line bg-cream/90 shadow-[0_10px_30px_-18px_rgb(74_20_32/0.5)]" : "border-cream/15 bg-cream/95"}`}>
+            <Logo />
+          </span>
 
-          <ul className="glass hidden items-center gap-0.5 rounded-full p-1 lg:flex">
+          <ul className="hidden h-12 items-center gap-0.5 rounded-full border border-line bg-cream/90 p-1 shadow-[0_10px_30px_-18px_rgb(74_20_32/0.5)] backdrop-blur-md lg:flex">
             {nav.map((item) => {
               const isActive = active === item.id;
               return (
                 <li key={item.id} className="relative">
                   {isActive && (
-                    <motion.span
+                    <m.span
                       layoutId="nav-active"
                       aria-hidden
-                      className="absolute inset-0 rounded-full bg-surface-2 shadow-[inset_0_1px_0_rgb(255_255_255/0.07)]"
+                      className="absolute inset-0 rounded-full bg-wine"
                       transition={{ type: "spring", stiffness: 420, damping: 36 }}
                     >
-                      <span className="bg-accent absolute -bottom-px left-1/2 h-px w-6 -translate-x-1/2" />
-                    </motion.span>
+                    </m.span>
                   )}
                   <a
                     href={`#${item.id}`}
                     onClick={(e) => go(e, `#${item.id}`)}
                     aria-current={isActive ? "location" : undefined}
                     className={`group relative block rounded-full px-4 py-1.5 text-[0.86rem] transition-colors duration-300 ${
-                      isActive ? "text-fg" : "text-muted hover:text-fg"
+                      isActive ? "text-cream" : "text-ink hover:text-wine"
                     }`}
                   >
                     <span className="roll">
@@ -161,24 +156,24 @@ export default function Navbar() {
           </ul>
 
           <div className="flex items-center gap-3">
-            <MagneticButton label={hireCta.label} href={hireCta.href} cursor="Hire" size="sm" className="max-sm:hidden" />
+            <MagneticButton label={hireCta.label} href={hireCta.href} cursor="Hire" size="sm" tone="wine" className="ring-1 ring-cream/40 max-sm:hidden" />
             <button
               ref={burger}
               type="button"
               onClick={() => setOpen((o) => !o)}
               aria-expanded={open}
               aria-controls="mobile-menu"
-              className="glass relative flex h-10 w-10 items-center justify-center rounded-full lg:hidden"
+              className="relative flex h-12 w-12 items-center justify-center rounded-full border border-line bg-cream/95 backdrop-blur-md lg:hidden"
             >
               <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
               <span aria-hidden className="relative block h-2.5 w-4">
                 <span
-                  className={`absolute left-0 top-0 h-px w-full bg-fg transition-transform duration-500 ease-[var(--ease-curtain)] ${
+                  className={`absolute left-0 top-0 h-[1.5px] w-full bg-wine transition-transform duration-500 ease-[var(--ease-curtain)] ${
                     open ? "translate-y-[4.5px] rotate-45" : ""
                   }`}
                 />
                 <span
-                  className={`absolute bottom-0 left-0 h-px w-full bg-fg transition-transform duration-500 ease-[var(--ease-curtain)] ${
+                  className={`absolute bottom-0 left-0 h-[1.5px] w-full bg-wine transition-transform duration-500 ease-[var(--ease-curtain)] ${
                     open ? "-translate-y-[4.5px] -rotate-45" : ""
                   }`}
                 />
@@ -186,27 +181,26 @@ export default function Navbar() {
             </button>
           </div>
         </nav>
-      </motion.header>
+      </m.header>
 
       <AnimatePresence>
         {open && (
-          <motion.div
+          <m.div
             ref={menu}
             id="mobile-menu"
             role="dialog"
             aria-modal="true"
             aria-label="Menu"
-            className="fixed inset-0 z-[95] flex flex-col overflow-y-auto bg-bg lg:hidden"
+            className="deep-surface on-deep fixed inset-0 z-[95] flex flex-col overflow-y-auto lg:hidden"
             initial={reduce ? { opacity: 0 } : { clipPath: "inset(0% 0% 100% 0%)" }}
             animate={reduce ? { opacity: 1 } : { clipPath: "inset(0% 0% 0% 0%)" }}
             exit={reduce ? { opacity: 0 } : { clipPath: "inset(0% 0% 100% 0%)" }}
             transition={{ duration: 0.7, ease: EASE }}
           >
-            <div aria-hidden className="backdrop" />
             <ul className="relative mt-24 flex flex-1 flex-col justify-center gap-1 px-6">
               {nav.map((item, i) => (
-                <li key={item.id} className="overflow-hidden border-b border-line">
-                  <motion.a
+                <li key={item.id} className="overflow-hidden border-b border-cream/10">
+                  <m.a
                     href={`#${item.id}`}
                     onClick={(e) => go(e, `#${item.id}`)}
                     className="group flex items-baseline gap-4 py-3"
@@ -215,15 +209,15 @@ export default function Navbar() {
                     exit={reduce ? undefined : { y: "110%" }}
                     transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: reduce ? 0 : 0.2 + i * 0.05 }}
                   >
-                    <span className="mono text-xs text-dim">{String(i + 1).padStart(2, "0")}</span>
-                    <span className="text-[clamp(2.2rem,10vw,3.5rem)] font-semibold leading-[1.05] tracking-[-0.045em] text-fg transition-colors group-hover:text-orchid">
+                    <span className="text-xs tabular-nums text-pink">{String(i + 1).padStart(2, "0")}</span>
+                    <span className="font-display text-[clamp(2.4rem,11vw,3.8rem)] leading-[1.05] text-cream transition-colors group-hover:text-pink">
                       {item.label}
                     </span>
-                  </motion.a>
+                  </m.a>
                 </li>
               ))}
             </ul>
-            <motion.div
+            <m.div
               className="relative flex flex-wrap items-center justify-between gap-4 px-6 py-6"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1, transition: { delay: 0.5 } }}
@@ -237,7 +231,7 @@ export default function Navbar() {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`${s.label} (opens in a new tab)`}
-                      className="glass flex h-10 w-10 items-center justify-center rounded-full text-muted hover:text-fg"
+                      className="flex h-11 w-11 items-center justify-center rounded-full border border-cream/20 text-cream-dim hover:border-pink hover:text-cream"
                     >
                       <SocialIcon id={s.id} className="h-4 w-4" />
                     </a>
@@ -247,13 +241,13 @@ export default function Navbar() {
               <a
                 href={hireCta.href}
                 onClick={(e) => go(e, hireCta.href)}
-                className="rounded-full bg-fg px-6 py-2.5 text-sm font-medium text-bg"
+                className="rounded-full bg-cream px-6 py-2.5 text-sm font-medium text-deep"
               >
                 {hireCta.label}
               </a>
-              <p className="label w-full">{person.location}</p>
-            </motion.div>
-          </motion.div>
+              <p className="eyebrow w-full">{person.location}</p>
+            </m.div>
+          </m.div>
         )}
       </AnimatePresence>
     </>

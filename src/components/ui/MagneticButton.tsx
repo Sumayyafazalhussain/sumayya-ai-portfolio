@@ -1,15 +1,23 @@
 "use client";
 
 import { useRef, type MouseEvent, type ReactNode } from "react";
-import { gsap, useGSAP } from "@/lib/gsap";
-import { scrollToTarget } from "@/lib/scroll";
+import { m, useMotionValue, useSpring } from "framer-motion";
+import { scrollLinkProps } from "@/components/ui/scrollLink";
+
+type Tone = "cream" | "wine" | "outline-cream" | "outline-wine";
+
+const TONES: Record<Tone, string> = {
+  cream: "bg-cream text-deep hover:bg-white shadow-[0_10px_30px_-12px_rgb(0_0_0/0.45)]",
+  wine: "bg-wine text-cream hover:bg-deep shadow-[0_12px_30px_-14px_rgb(107_31_46/0.7)]",
+  "outline-cream": "border border-cream/35 text-cream hover:border-cream hover:bg-cream/10",
+  "outline-wine": "border border-wine/30 text-wine hover:border-wine hover:bg-wine/5",
+};
 
 type Props = {
   label: string;
   href?: string;
   onClick?: (e: MouseEvent<HTMLElement>) => void;
-  /** solid = white pill (accent glow on hover) · ghost = hairline pill */
-  variant?: "solid" | "ghost";
+  tone?: Tone;
   /** Liquid-cursor label shown while hovering, e.g. "Hire". */
   cursor?: string;
   external?: boolean;
@@ -22,12 +30,12 @@ type Props = {
   size?: "md" | "sm";
 };
 
-/** Pill button that leans toward the pointer; its label rolls on hover. */
+/** Pill button that leans toward the pointer (fine pointers only); its label rolls on hover. */
 export default function MagneticButton({
   label,
   href,
   onClick,
-  variant = "solid",
+  tone = "wine",
   cursor,
   external,
   download,
@@ -39,106 +47,67 @@ export default function MagneticButton({
   size = "md",
 }: Props) {
   const ref = useRef<HTMLElement>(null);
-  const inner = useRef<HTMLSpanElement>(null);
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const sx = useSpring(x, { stiffness: 220, damping: 18, mass: 0.6 });
+  const sy = useSpring(y, { stiffness: 220, damping: 18, mass: 0.6 });
 
-  useGSAP(() => {
-    const el = ref.current!;
+  const onMove = (e: MouseEvent<HTMLElement>) => {
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const cfg = { duration: 0.8, ease: "elastic.out(1, 0.4)" };
-    const xTo = gsap.quickTo(el, "x", cfg);
-    const yTo = gsap.quickTo(el, "y", cfg);
-    const ixTo = gsap.quickTo(inner.current, "x", cfg);
-    const iyTo = gsap.quickTo(inner.current, "y", cfg);
-    const move = (e: PointerEvent) => {
-      const r = el.getBoundingClientRect();
-      const dx = e.clientX - (r.left + r.width / 2);
-      const dy = e.clientY - (r.top + r.height / 2);
-      xTo(dx * 0.28);
-      yTo(dy * 0.38);
-      ixTo(dx * 0.1);
-      iyTo(dy * 0.14);
-    };
-    const leave = () => {
-      xTo(0);
-      yTo(0);
-      ixTo(0);
-      iyTo(0);
-    };
-    el.addEventListener("pointermove", move);
-    el.addEventListener("pointerleave", leave);
-    return () => {
-      el.removeEventListener("pointermove", move);
-      el.removeEventListener("pointerleave", leave);
-    };
-  });
+    const r = ref.current!.getBoundingClientRect();
+    x.set((e.clientX - (r.left + r.width / 2)) * 0.28);
+    y.set((e.clientY - (r.top + r.height / 2)) * 0.36);
+  };
+  const reset = () => {
+    x.set(0);
+    y.set(0);
+  };
 
-  const sizing = size === "sm" ? "h-10 px-5 text-[0.85rem]" : "h-12 px-7 text-[0.92rem] md:h-[3.25rem]";
-  const base = `group relative isolate inline-flex select-none items-center justify-center gap-2.5 rounded-full font-medium tracking-[-0.01em] transition-[color,background-color,border-color,box-shadow] duration-500 ease-[var(--ease-silk)] disabled:opacity-60 ${sizing}`;
-  const styles =
-    variant === "solid"
-      ? "bg-fg text-bg shadow-[0_0_0_0_rgb(183_148_246/0)] hover:shadow-[0_10px_40px_-8px_rgb(183_148_246/0.55),0_0_0_1px_rgb(245_154_194/0.6)]"
-      : "border border-line-strong bg-surface/60 text-fg hover:border-orchid/60";
+  const cls = `group relative inline-flex select-none items-center justify-center gap-2.5 rounded-full font-medium tracking-[-0.005em] transition-[background-color,border-color,color,box-shadow] duration-300 ${
+    size === "sm" ? "h-12 px-6 text-[0.88rem]" : "h-[3.25rem] px-7 text-[0.95rem]"
+  } ${TONES[tone]} ${className}`;
 
-  const content = (
+  const inner = (
     <>
-      {variant === "solid" && (
-        <span
-          aria-hidden
-          className="bg-accent absolute inset-0 -z-10 rounded-full opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-        />
-      )}
-      <span ref={inner} className="relative inline-flex items-center gap-2.5">
-        <span className="roll">
-          <span className="roll__inner">
-            <span>{label}</span>
-            <span aria-hidden>{label}</span>
-          </span>
+      <span className="roll">
+        <span className="roll__inner">
+          <span>{label}</span>
+          <span aria-hidden>{label}</span>
         </span>
-        {icon}
       </span>
+      {icon && <span aria-hidden className="transition-transform duration-500 ease-[var(--ease-silk)] group-hover:translate-x-0.5">{icon}</span>}
     </>
   );
 
-  const cls = `${base} ${styles} ${variant === "solid" ? "hover:text-bg" : ""} ${className}`;
+  const common = {
+    onMouseMove: onMove,
+    onMouseLeave: reset,
+    style: { x: sx, y: sy },
+    className: cls,
+    "data-cursor-hover": true,
+    "data-cursor": cursor,
+    "aria-label": ariaLabel,
+  };
 
   if (href) {
-    const isHash = href.startsWith("#") && href.length > 1;
+    const internal = href.startsWith("#");
     return (
-      <a
+      <m.a
         ref={ref as React.Ref<HTMLAnchorElement>}
         href={href}
-        className={cls}
-        data-cursor={cursor}
-        aria-label={ariaLabel}
+        {...common}
+        onClick={internal ? scrollLinkProps(href).onClick : onClick}
+        target={external ? "_blank" : undefined}
+        rel={external ? "noopener noreferrer" : undefined}
         download={download || undefined}
-        {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-        onClick={(e) => {
-          onClick?.(e);
-          if (e.defaultPrevented) return;
-          if (isHash) {
-            e.preventDefault();
-            scrollToTarget(href);
-            history.replaceState(null, "", href);
-          }
-        }}
       >
-        {content}
-      </a>
+        {inner}
+      </m.a>
     );
   }
-
   return (
-    <button
-      ref={ref as React.Ref<HTMLButtonElement>}
-      type={type}
-      disabled={disabled}
-      onClick={onClick}
-      aria-label={ariaLabel}
-      className={cls}
-      data-cursor={cursor}
-    >
-      {content}
-    </button>
+    <m.button ref={ref as React.Ref<HTMLButtonElement>} type={type} disabled={disabled} onClick={onClick} {...common}>
+      {inner}
+    </m.button>
   );
 }

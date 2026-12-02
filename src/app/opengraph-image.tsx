@@ -7,9 +7,12 @@ export const alt = seo.title;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-/** Social preview in the AI Noir style: name, role, accent line, rim-lit portrait. */
+/** Social preview: burgundy, cream serif name, dusty-pink accent line, portrait in a blush arch. */
 export default async function Image() {
-  const portrait = await readFile(join(process.cwd(), "src/assets/og-portrait.png"));
+  const [portrait, serif] = await Promise.all([
+    readFile(join(process.cwd(), "src/assets/og-portrait.png")),
+    readFile(join(process.cwd(), "public/fonts/InstrumentSerif-Regular.ttf")),
+  ]);
   const src = `data:image/png;base64,${portrait.toString("base64")}`;
 
   return new ImageResponse(
@@ -19,31 +22,44 @@ export default async function Image() {
           width: "100%",
           height: "100%",
           display: "flex",
-          background: "#08080A",
-          backgroundImage:
-            "radial-gradient(circle at 75% 20%, rgba(183,148,246,0.22), transparent 45%), radial-gradient(circle at 20% 0%, rgba(245,154,194,0.10), transparent 40%)",
-          color: "#EDEDEF",
+          background: "#4A1420",
+          backgroundImage: "radial-gradient(circle at 80% 15%, rgba(217,166,169,0.22), transparent 45%)",
+          color: "#F6EFE6",
           fontFamily: "sans-serif",
           position: "relative",
         }}
       >
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 0 0 80px", width: 760 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 22, color: "#8E8E99", letterSpacing: 3 }}>
-            <div style={{ width: 10, height: 10, borderRadius: 10, background: "#F59AC2" }} />
+          <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 22, color: "#D9BEBD", letterSpacing: 3 }}>
+            <div style={{ width: 10, height: 10, borderRadius: 10, background: "#D9A6A9" }} />
             {hero.availability.toUpperCase()}
           </div>
-          <div style={{ display: "flex", flexDirection: "column", marginTop: 28, fontSize: 92, fontWeight: 700, lineHeight: 0.95, letterSpacing: -4 }}>
+          <div style={{ display: "flex", flexDirection: "column", marginTop: 26, fontSize: 104, fontFamily: "Instrument Serif", lineHeight: 0.95 }}>
             <span>{person.nameLines[0]}</span>
             <span>{person.nameLines[1]}</span>
           </div>
-          <div style={{ marginTop: 30, fontSize: 32, color: "#EDEDEF" }}>{hero.role}</div>
-          <div style={{ marginTop: 12, fontSize: 22, color: "#8E8E99" }}>LLM Agents · RAG · Multi-Agent Systems</div>
-          <div style={{ marginTop: 36, width: 220, height: 4, borderRadius: 4, background: "linear-gradient(90deg, #F59AC2, #B794F6)" }} />
+          <div style={{ marginTop: 30, fontSize: 32, color: "#F6EFE6" }}>{hero.role}</div>
+          <div style={{ marginTop: 10, fontSize: 34, fontFamily: "Instrument Serif", color: "#D9A6A9" }}>{hero.subline}</div>
+          <div style={{ marginTop: 30, width: 200, height: 3, borderRadius: 3, background: "#D9A6A9" }} />
         </div>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={src} width={400} height={500} style={{ position: "absolute", right: 40, bottom: 0 }} alt="" />
+        <div
+          style={{
+            position: "absolute",
+            right: 60,
+            bottom: 0,
+            width: 360,
+            height: 470,
+            borderRadius: "180px 180px 0 0",
+            background: "linear-gradient(180deg, #EBCBC9 0%, #D9A6A9 60%, #B97C82 100%)",
+            display: "flex",
+            overflow: "hidden",
+          }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={src} width={376} height={470} style={{ marginLeft: -8 }} alt="" />
+        </div>
       </div>
     ),
-    { ...size },
+    { ...size, fonts: [{ name: "Instrument Serif", data: serif, style: "normal", weight: 400 }] },
   );
 }

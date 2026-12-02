@@ -1,16 +1,19 @@
 /**
- * 01 About. Phrases listed in `highlight` light up with the accent gradient as you scroll.
+ * 01 About. Edit the paragraphs and counters below.
  */
 
 export const about = {
-  text:
-    "AI Engineer and Full-Stack Developer with 3+ years of experience building AI systems and web apps with LangChain, LangGraph, OpenAI, Gemini, React, Next.js, TypeScript, FastAPI, Django and Node.js. I work like a Forward Deployed Engineer: I understand the client's business, then build and deploy AI directly into their workflows. I don't just build websites; I build complete businesses for clients end to end: brand website, backend, AI automation, dashboards and deployment.",
-  highlight: ["Forward Deployed Engineer", "complete businesses"],
-  /** `value` counts up; `suffix` is appended. `metric` is the monitoring-style label. */
+  title: "Production-ready AI,",
+  titleAccent: "end to end.",
+  paragraphs: [
+    "Full-Stack AI Developer & DevOps Engineer with 3+ years of experience. I build AI-powered web apps and complete digital businesses end to end (frontend, backend, AI features and deployment) and handle DevOps myself (Docker, CI/CD, AWS, Vercel), so clients get production-ready, reliable systems.",
+    "I work as a Forward Deployed AI Engineer: close to the client, understanding their business, and deploying AI into their real workflows.",
+  ],
+  /** `value` counts up; `suffix` is appended. */
   stats: [
-    { value: 3, suffix: "+", label: "Years Experience", metric: "exp.years" },
-    { value: 50, suffix: "+", label: "Websites Delivered", metric: "sites.shipped" },
-    { value: 30, suffix: "%", label: "Faster Client Workflows", metric: "workflow.speedup" },
-    { value: 99, suffix: "%", label: "API Uptime", metric: "api.uptime" },
+    { value: 3, suffix: "+", label: "Years" },
+    { value: 50, suffix: "+", label: "Websites Delivered" },
+    { value: 30, suffix: "%", label: "Faster Workflows" },
+    { value: 99, suffix: "%", label: "Uptime" },
   ],
 };
