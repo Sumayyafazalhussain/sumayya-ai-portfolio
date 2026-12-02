@@ -186,7 +186,7 @@ function CommandPalette() {
         <kbd className="mono rounded-md border border-line px-1.5 py-0.5 text-[0.66rem] text-muted">⌘K</kbd>
       </div>
 
-      <ul id={`${uid}-list`} role="listbox" aria-label="Contact actions" className="max-h-[460px] overflow-y-auto p-2 lg:max-h-none" data-lenis-prevent>
+      <ul id={`${uid}-list`} role="listbox" aria-label="Contact actions" className="p-2">
         {filtered.length === 0 && <li className="px-3 py-8 text-center text-[0.9rem] text-muted">No matching actions.</li>}
         {filtered.map((a, i) => {
           const header = a.group !== lastGroup;

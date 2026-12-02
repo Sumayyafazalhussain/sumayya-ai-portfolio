@@ -95,7 +95,7 @@ export default function Skills() {
           id="skills-title"
           title="One stack, with"
           accent="AI at the centre."
-          lede="Hover or focus a cluster to trace how it connects to the AI core."
+          lede="Every layer of the stack connects back to the AI core."
         />
 
         {/* desktop graph */}

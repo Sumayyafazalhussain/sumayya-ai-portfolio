@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { demoQueries } from "@/data/hero-demo";
 import type { DemoBus } from "@/components/three/EmbeddingCloud";
+import { getMotionProfile } from "@/lib/device";
 import { SearchIcon } from "@/components/ui/Icons";
 
 const EmbeddingCloud = dynamic(() => import("@/components/three/EmbeddingCloud"), { ssr: false });
@@ -30,9 +31,16 @@ export default function RagDemo() {
   const [phase, setPhase] = useState(0);
   const [nChunks, setNChunks] = useState(0);
   const [nTokens, setNTokens] = useState(0);
+  const [vectors, setVectors] = useState(4096);
 
   const q = demoQueries[qi];
   const tokens = tokenize(q.answer);
+
+  useEffect(() => {
+    // same count the cloud draws (kept in sync with cloudSize in EmbeddingCloud)
+    const n = getMotionProfile().lowPower ? 1536 : 4096;
+    queueMicrotask(() => setVectors(n));
+  }, []);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -174,7 +182,7 @@ export default function RagDemo() {
               </span>
             </div>
             <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-wrap gap-x-4 gap-y-1 p-3 mono text-[0.62rem] text-dim md:p-4">
-              <span>4,096 vectors</span>
+              <span>{vectors.toLocaleString("en-US")} vectors</span>
               <span>cosine</span>
               <span>top-k = 3</span>
               <span className="ml-auto flex items-center gap-1.5">

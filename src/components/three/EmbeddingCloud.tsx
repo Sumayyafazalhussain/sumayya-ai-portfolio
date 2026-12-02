@@ -14,6 +14,9 @@ export type DemoBus = {
 
 const K = 6;
 
+/** Number of document vectors drawn (fewer on phones / low-power devices). */
+export const cloudSize = (lowPower: boolean) => (lowPower ? 1536 : 4096);
+
 const PROJECT = /* glsl */ `
 uniform float u_time;
 uniform vec2 u_rot;      // mouse-driven extra rotation
@@ -213,7 +216,7 @@ export default function EmbeddingCloud({ bus, className = "" }: { bus: React.Ref
     const gl = getGL(el, { antialias: true });
     if (!gl) return;
     const { reduced, lowPower } = getMotionProfile();
-    const cloud = buildCloud(lowPower ? 1500 : 4000);
+    const cloud = buildCloud(cloudSize(lowPower));
     let disposed = false;
     let stop: (() => void) | null = null;
     const offPointer: (() => void)[] = [];
