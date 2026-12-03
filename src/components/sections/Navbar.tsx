@@ -117,7 +117,7 @@ export default function Navbar() {
         className="fixed inset-x-0 top-0 z-[100]"
       >
         <nav aria-label="Primary" className="relative mx-auto mt-3 flex h-14 max-w-[1320px] items-center justify-between px-3 md:mt-4 md:px-8">
-          <span className={`flex h-12 items-center rounded-full border px-4 backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-500 ${scrolled || open ? "border-line bg-cream/90 shadow-[0_10px_30px_-18px_rgb(74_20_32/0.5)]" : "border-cream/15 bg-cream/95"}`}>
+          <span className={`flex h-12 items-center rounded-full border px-1.5 backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-500 ${scrolled || open ? "border-line bg-cream/90 shadow-[0_10px_30px_-18px_rgb(74_20_32/0.5)]" : "border-cream/15 bg-cream/95"}`}>
             <Logo />
           </span>
 

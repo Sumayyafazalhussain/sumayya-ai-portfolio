@@ -61,6 +61,7 @@ export default function LiquidCursor() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const labelEl = useRef<HTMLDivElement>(null);
   const labelText = useRef<HTMLSpanElement>(null);
+  const sparkles = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -107,6 +108,24 @@ export default function LiquidCursor() {
     let mode: Mode = { kind: "dot" };
     let raf = 0;
     let idleFrames = 0;
+    // dusty-pink sparkle trail while hovering buttons/links (small pool of reused nodes, WAAPI)
+    const pool = Array.from(sparkles.current?.children ?? []) as HTMLElement[];
+    let poolIdx = 0;
+    let lastSpark = 0;
+    const spark = (x: number, y: number) => {
+      const el = pool[poolIdx++ % pool.length];
+      if (!el) return;
+      const dx = (Math.random() - 0.5) * 36;
+      const dy = (Math.random() - 0.5) * 36 + 10;
+      const s0 = 0.5 + Math.random() * 0.7;
+      el.animate(
+        [
+          { transform: `translate(${x}px, ${y}px) scale(${s0}) rotate(0deg)`, opacity: 1 },
+          { transform: `translate(${x + dx}px, ${y + dy}px) scale(0) rotate(${90 + Math.random() * 90}deg)`, opacity: 0 },
+        ],
+        { duration: 650 + Math.random() * 300, easing: "cubic-bezier(0.22,1,0.36,1)", fill: "both" },
+      );
+    };
 
     const setMode = (m: Mode) => {
       if (m.kind === mode.kind && m.label === mode.label) return;
@@ -225,6 +244,12 @@ export default function LiquidCursor() {
         prev = t;
       });
 
+      const now = performance.now();
+      if ((mode.kind === "hover" || mode.kind === "label") && speed > 1.2 && now - lastSpark > 45) {
+        lastSpark = now;
+        spark(head.x + (Math.random() - 0.5) * 24, head.y + (Math.random() - 0.5) * 24);
+      }
+
       cv.style.transform = `translate3d(${head.x - SIZE / 2}px, ${head.y - SIZE / 2}px, 0)`;
       const lab = labelEl.current!;
       lab.style.transform = `translate3d(${head.x}px, ${head.y}px, 0) translate(-50%, -50%)`;
@@ -287,6 +312,13 @@ export default function LiquidCursor() {
         className="absolute left-0 top-0 will-change-transform"
         style={{ width: SIZE, height: SIZE, transform: "translate3d(-999px,-999px,0)" }}
       />
+      <div ref={sparkles}>
+        {Array.from({ length: 14 }).map((_, i) => (
+          <svg key={i} viewBox="0 0 20 20" className="absolute -left-[7px] -top-[7px] h-3.5 w-3.5 opacity-0" fill={i % 3 ? "#D9A6A9" : "#9A5560"}>
+            <path d="M10 0C10.6 6 14 9.4 20 10C14 10.6 10.6 14 10 20C9.4 14 6 10.6 0 10C6 9.4 9.4 6 10 0Z" />
+          </svg>
+        ))}
+      </div>
       <div
         ref={labelEl}
         data-on=""

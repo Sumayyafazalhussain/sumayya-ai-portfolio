@@ -10,7 +10,7 @@ import { SocialIcon } from "@/components/ui/Icons";
 export default function Contact() {
   const plain = contact.headline.replace(contact.headlineAccent, "").trim();
   return (
-    <section id="contact" aria-labelledby="contact-title" className="deep-surface on-deep relative overflow-hidden px-5 pb-14 pt-16 md:px-8 md:pb-16 md:pt-20">
+    <section id="contact" data-fx="wipe" aria-labelledby="contact-title" className="deep-surface on-deep relative overflow-hidden rounded-b-[36px] px-5 pb-14 pt-16 shadow-[0_30px_60px_-20px_rgb(0_0_0/0.45)] md:rounded-b-[48px] md:px-8 md:pb-20 md:pt-20">
       <div className="relative mx-auto max-w-[1320px]">
         <Lazy3D variant="contact" className="absolute -top-16 right-0 hidden h-[200px] w-[240px] lg:block xl:h-[230px] xl:w-[270px]" />
 
@@ -60,6 +60,8 @@ export default function Contact() {
                 ))}
               </ul>
             </Reveal>
+            {/* hand-drawn arrow toward the form (desktop, in its own space) */}
+            <Doodle kind="arrow" className="ml-auto mr-6 mt-8 hidden h-16 w-28 lg:block" delay={0.4} strokeWidth={1.8} />
           </div>
 
           <Reveal variant="up" delay={0.1}>

@@ -1,9 +1,10 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useRef, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Environment, Float, Lightformer, RoundedBox, Text } from "@react-three/drei";
-import type { Group } from "three";
+import { Environment, Float, Lightformer, MeshDistortMaterial, RoundedBox } from "@react-three/drei";
+import { CatmullRomCurve3, TubeGeometry, Vector3, type Group } from "three";
+import { SFH_CENTER, SFH_D, SFH_ROTATE, SFH_STROKE } from "@/lib/sfh";
 
 /* Palette */
 const WINE = "#6B1F2E";
@@ -22,8 +23,9 @@ type Props = {
   onReady?: () => void;
 };
 
-/* shared pointer (window-wide, normalised to -1..1) */
-const pointer = { x: 0, y: 0 };
+/* shared pointer: window-wide (-1..1) and relative to the hero canvas (-1..1, y up) */
+const pointer = { x: 0, y: 0, cx: 9, cy: 9 };
+let heroRect: DOMRect | null = null;
 
 function Ceramic({ color, roughness = 0.26 }: { color: string; roughness?: number }) {
   return (
@@ -78,16 +80,30 @@ function Floater({
   const bx = at[0] * viewport.width;
   const by = at[1] * viewport.height;
 
+  const base = useRef(rotate);
+  const spun = useRef(0);
   useFrame((_, dt) => {
     const o = g.current;
     if (!o) return;
     const scroll = window.scrollY / window.innerHeight;
+    // pointer proximity (canvas space): nearby objects recede and twist away, never sideways into the photo
+    const px = (pointer.cx * viewport.width) / 2;
+    const py = (pointer.cy * viewport.height) / 2;
+    const d = Math.hypot(px - o.position.x, py - o.position.y);
+    const near = Math.max(0, 1 - d / 1.1);
     const tx = bx + pointer.x * 0.18 * depth;
     const ty = by - pointer.y * 0.14 * depth + scroll * viewport.height * 0.22 * depth;
+    const tz = -near * 0.9;
     const k = 1 - Math.exp(-dt * 3);
     o.position.x += (tx - o.position.x) * k;
     o.position.y += (ty - o.position.y) * k;
-    if (!reduced && spin) o.rotation.y += dt * 0.12 * speed;
+    o.position.z += (tz - o.position.z) * (1 - Math.exp(-dt * 5));
+    if (!reduced && spin) spun.current += dt * 0.12 * speed;
+    // scroll turns every object; pointer proximity adds a quick twist
+    const [rx, ry, rz] = base.current;
+    o.rotation.x += (rx + scroll * 1.1 * speed + near * 0.6 - o.rotation.x) * k;
+    o.rotation.y += (ry + spun.current + near * 0.9 - o.rotation.y) * k;
+    o.rotation.z = rz;
   });
 
   return (
@@ -99,26 +115,72 @@ function Floater({
   );
 }
 
-function Monogram({ size = 1.2 }: { size?: number }) {
+/** Samples each stroke of the SFH path into points (local units, y up, centred, rotated like the logo). */
+function sfhStrokes() {
+  const ns = "http://www.w3.org/2000/svg";
+  const subs = SFH_D.split(/(?=M)/);
+  const a = (-SFH_ROTATE * Math.PI) / 180;
+  const cos = Math.cos(a);
+  const sin = Math.sin(a);
+  return subs.map((d) => {
+    const p = document.createElementNS(ns, "path");
+    p.setAttribute("d", d);
+    const len = p.getTotalLength();
+    const n = Math.max(2, Math.ceil(len / 2));
+    const pts: Vector3[] = [];
+    for (let i = 0; i <= n; i++) {
+      const q = p.getPointAtLength((len * i) / n);
+      const x = q.x - SFH_CENTER[0];
+      const y = -(q.y - SFH_CENTER[1]);
+      pts.push(new Vector3(x * cos - y * sin, x * sin + y * cos, 0));
+    }
+    return pts;
+  });
+}
+
+/** Soft 3D SFH: the logo's strokes as glossy rounded tubes with spherical caps. */
+function Monogram({ size = 1.5, color = CREAM }: { size?: number; color?: string }) {
+  const parts = useMemo(
+    () =>
+      sfhStrokes().map((pts) => ({
+        geo: new TubeGeometry(new CatmullRomCurve3(pts, false, "catmullrom", 0), Math.max(8, pts.length), SFH_STROKE / 2, 18, false),
+        a: pts[0],
+        b: pts[pts.length - 1],
+      })),
+    [],
+  );
   return (
-    <group>
-      <RoundedBox args={[size, size, size * 0.36]} radius={size * 0.14} smoothness={5}>
-        <Ceramic color={CREAM} roughness={0.32} />
-      </RoundedBox>
-      <Suspense fallback={null}>
-        <Text
-          font="/fonts/InstrumentSerif-Regular.ttf"
-          fontSize={size * 0.42}
-          letterSpacing={0.02}
-          position={[0, -size * 0.02, size * 0.181]}
-          anchorX="center"
-          anchorY="middle"
-        >
-          SFH
-          <meshStandardMaterial color={WINE} roughness={0.4} />
-        </Text>
-      </Suspense>
+    <group scale={size / 120}>
+      {parts.map((p, i) => (
+        <group key={i}>
+          <mesh geometry={p.geo}>
+            <Ceramic color={color} roughness={0.28} />
+          </mesh>
+          {[p.a, p.b].map((v, j) => (
+            <mesh key={j} position={v}>
+              <sphereGeometry args={[SFH_STROKE / 2, 20, 20]} />
+              <Ceramic color={color} roughness={0.28} />
+            </mesh>
+          ))}
+        </group>
+      ))}
     </group>
+  );
+}
+
+function Glass() {
+  return (
+    <meshPhysicalMaterial
+      color="#f7dfe0"
+      roughness={0.08}
+      metalness={0}
+      transmission={1}
+      thickness={0.6}
+      ior={1.35}
+      clearcoat={1}
+      attenuationColor={PINK}
+      attenuationDistance={1.4}
+    />
   );
 }
 
@@ -142,9 +204,9 @@ function HeroObjects({ lowPower, reduced }: { lowPower: boolean; reduced: boolea
   // the photo is layered in front of the canvas, so no object can ever cover the face or the text.
   const specs = useMemo<Spec[]>(
     () => [
-      { at: [-0.3, 0.3], depth: 1.2, rotate: [0.12, 0.32, -0.1], spin: false, node: <Monogram size={lowPower ? 0.9 : 1.1} /> },
+      { at: [-0.27, 0.28], depth: 1.2, rotate: [0.18, 0.35, 0], spin: false, node: <Monogram size={lowPower ? 1.0 : 1.12} /> },
       {
-        at: [0.31, 0.24],
+        at: [0.35, 0.33],
         depth: 1.6,
         speed: 1.2,
         rotate: [1.1, 0.3, 0],
@@ -156,17 +218,17 @@ function HeroObjects({ lowPower, reduced }: { lowPower: boolean; reduced: boolea
         ),
       },
       {
-        at: [0.3, -0.3],
+        at: [0.37, -0.31],
         depth: 0.9,
         node: (
           <mesh>
-            <sphereGeometry args={[0.34, 48, 48]} />
-            <Ceramic color={WINE} roughness={0.2} />
+            <sphereGeometry args={[0.31, 64, 64]} />
+            {reduced ? <Ceramic color={WINE} roughness={0.2} /> : <MeshDistortMaterial color={WINE} roughness={0.18} metalness={0.05} distort={0.32} speed={1.6} />}
           </mesh>
         ),
       },
       {
-        at: [-0.31, -0.28],
+        at: [-0.37, -0.3],
         depth: 1.4,
         speed: 0.8,
         rotate: [0.5, 0.6, 0.2],
@@ -184,8 +246,8 @@ function HeroObjects({ lowPower, reduced }: { lowPower: boolean; reduced: boolea
         heavy: true,
         node: (
           <mesh>
-            <capsuleGeometry args={[0.12, 0.4, 8, 24]} />
-            <Ceramic color={CREAM} />
+            <capsuleGeometry args={[0.13, 0.42, 12, 32]} />
+            <Glass />
           </mesh>
         ),
       },
@@ -215,7 +277,7 @@ function HeroObjects({ lowPower, reduced }: { lowPower: boolean; reduced: boolea
         ),
       },
     ],
-    [lowPower],
+    [lowPower, reduced],
   );
 
   return (
@@ -273,10 +335,14 @@ export default function Scene3D({ variant, active, lowPower, reduced, onReady }:
     const onMove = (e: PointerEvent) => {
       pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
       pointer.y = (e.clientY / window.innerHeight) * 2 - 1;
+      if (variant === "hero" && heroRect) {
+        pointer.cx = ((e.clientX - heroRect.left) / heroRect.width) * 2 - 1;
+        pointer.cy = -(((e.clientY - heroRect.top) / heroRect.height) * 2 - 1);
+      }
     };
     window.addEventListener("pointermove", onMove, { passive: true });
     return () => window.removeEventListener("pointermove", onMove);
-  }, []);
+  }, [variant]);
 
   const hero = variant === "hero";
   return (
@@ -289,6 +355,13 @@ export default function Scene3D({ variant, active, lowPower, reduced, onReady }:
       onCreated={({ gl }) => {
         // production: skip per-program error checks (faster compiles, no driver-specific info logs)
         gl.debug.checkShaderErrors = false;
+        if (hero) {
+          const el = gl.domElement;
+          const update = () => (heroRect = el.getBoundingClientRect());
+          update();
+          window.addEventListener("scroll", update, { passive: true });
+          window.addEventListener("resize", update);
+        }
       }}
     >
       <Studio />

@@ -15,8 +15,9 @@ export default function Experience() {
               {/* dot */}
               <span
                 aria-hidden
+                data-reveal="pop"
                 className={`absolute left-0 top-[1.6rem] h-[15px] w-[15px] rounded-full border-2 md:left-[13rem] ${
-                  job.current ? "pulse-dot border-wine bg-pink" : "border-line-strong bg-cream"
+                  job.current ? "border-wine bg-pink" : "border-line-strong bg-cream"
                 }`}
               />
               {/* meta */}

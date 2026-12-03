@@ -13,7 +13,7 @@ type Mode = "idle" | "static" | "live";
 /**
  * 3D slot that never costs page-load time:
  *  - touch devices, narrow screens, reduced motion or no WebGL: the hero shows a pre-rendered image of the
- *    same objects (public/hero-objects.webp) with a gentle CSS float; three.js is never downloaded.
+ *    same objects (public/hero-sculpt.webp) with a gentle CSS float; three.js is never downloaded.
  *  - desktop: the live scene is loaded after the visitor's first interaction (mouse move, scroll, key),
  *    when the slot is near the viewport and the browser is idle. Rendering pauses whenever it's off-screen.
  */
@@ -78,7 +78,7 @@ export default function Lazy3D({ variant, className = "" }: { variant: SceneVari
     <div ref={ref} aria-hidden className={`pointer-events-none ${className}`}>
       {mode === "static" && (
         <div className="hero-objects-float absolute inset-0">
-          <Image src="/hero-objects.webp" alt="" fill sizes="(min-width: 1024px) 40vw, 90vw" className="object-contain" />
+          <Image src="/hero-sculpt.webp" alt="" fill sizes="(min-width: 1024px) 40vw, 90vw" className="object-contain" />
         </div>
       )}
       {mode === "live" && (

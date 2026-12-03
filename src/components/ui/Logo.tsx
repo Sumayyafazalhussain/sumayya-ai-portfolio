@@ -1,8 +1,9 @@
 "use client";
 
 import { scrollLinkProps } from "@/components/ui/scrollLink";
+import ParticleLogo from "@/components/ui/ParticleLogo";
 
-/** SFH monogram in the display serif; the F tilts into italic dusty pink on hover. */
+/** Navbar SFH particle monogram (burgundy grain on cream); links back to the top. */
 export default function Logo({ className = "" }: { className?: string }) {
   return (
     <a
@@ -10,13 +11,9 @@ export default function Logo({ className = "" }: { className?: string }) {
       {...scrollLinkProps("#top")}
       aria-label="SFH: Sumayya Fazal Hussain, back to top"
       data-cursor-hover
-      className={`group inline-flex items-center rounded-full ${className}`}
+      className={`inline-flex items-center rounded-full ${className}`}
     >
-      <span className="font-display text-[1.6rem] leading-none text-wine">
-        S
-        <span className="inline-block transition-[transform,color] duration-500 ease-[var(--ease-silk)] group-hover:-rotate-6 group-hover:text-rose">F</span>
-        H
-      </span>
+      <ParticleLogo tone="wine" id="sfh-nav" className="h-11 w-11" maxCount={900} density={1.4} base={0.55} />
     </a>
   );
 }

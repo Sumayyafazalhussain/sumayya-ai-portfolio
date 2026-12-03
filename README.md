@@ -28,8 +28,8 @@ All text lives in `src/data/*.ts`: `site`, `about`, `services`, `skills`, `exper
 
 - **Add a project:** copy an entry in `src/data/projects.ts`, set `liveUrl` to the live link (the "View Live" button stays hidden while it's empty) and pick a `cover` artwork.
 - **Photo:** replace `public/profile.png` and `public/profile-cutout.png` (a transparent-background PNG of the same photo; the site falls back to `profile.png` if the cutout is missing). For the social preview, also replace `src/assets/og-portrait.png`.
-- **CV:** add `public/cv.pdf`.
-- **Hero 3D on phones:** phones show `public/hero-objects.webp`, a still render of the desktop 3D objects. Re-capture it if you change the objects in `src/components/three/Scene3D.tsx`.
+- **CV:** "Download CV" serves `public/cv.pdf`; replace that file to update it.
+- **Hero 3D on phones:** phones show `public/hero-sculpt.webp`, a still render of the desktop 3D objects. Re-capture it if you change the objects in `src/components/three/Scene3D.tsx`.
 
 ## Deploy on Vercel
 

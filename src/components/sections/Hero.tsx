@@ -29,11 +29,11 @@ export default function Hero() {
         {/* copy */}
         <div className="relative z-10">
           <p className="hero-in inline-flex items-center gap-2.5 rounded-full border border-cream/20 bg-cream/[0.06] py-1.5 pl-3 pr-4 text-[0.82rem] text-cream" style={d(0)}>
-            <span className="pulse-dot h-2 w-2 rounded-full bg-pink" />
+            <span className="pulse-dot relative h-2 w-2 rounded-full bg-pink" />
             {hero.availability}
           </p>
 
-          <h1 className="font-display mt-7 text-[clamp(3.3rem,6.9vw,6.9rem)] leading-[0.94] text-cream">
+          <h1 data-fx="name" className="font-display mt-7 text-[clamp(3.3rem,6.9vw,6.9rem)] leading-[0.94] text-cream">
             <span className="sr-only">{person.name}</span>
             <span aria-hidden>
               <KineticLine text={first} start={0} />
@@ -80,10 +80,10 @@ export default function Hero() {
         {/* portrait + 3D */}
         <div className="relative mx-auto aspect-[10/11] w-full max-w-[560px] lg:max-w-none">
           {/* soft halo */}
-          <div aria-hidden className="absolute left-1/2 top-[8%] h-[80%] w-[70%] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(217_166_169/0.3),transparent)]" />
+          <div aria-hidden className="hero-halo absolute left-1/2 top-[8%] h-[80%] w-[70%] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(217_166_169/0.3),transparent)]" />
           {/* arch portrait */}
           <div className="hero-photo-in absolute bottom-0 left-1/2 aspect-[4/5] w-[64%] -translate-x-1/2">
-            <div className="absolute inset-0 overflow-hidden rounded-t-full rounded-b-[32px] bg-[linear-gradient(180deg,#EBCBC9_0%,#D9A6A9_55%,#B97C82_100%)] shadow-[0_40px_80px_-30px_rgb(0_0_0/0.6),0_0_0_1px_rgb(246_239_230/0.14),0_0_60px_-10px_rgb(217_166_169/0.45)]">
+            <div className="hero-mask absolute inset-0 overflow-hidden rounded-t-full rounded-b-[32px] bg-[linear-gradient(180deg,#EBCBC9_0%,#D9A6A9_55%,#B97C82_100%)] shadow-[0_40px_80px_-30px_rgb(0_0_0/0.6),0_0_0_1px_rgb(246_239_230/0.14),0_0_60px_-10px_rgb(217_166_169/0.45)]">
               <Image
                 src={hero.photo.cutout}
                 alt={hero.photo.alt}
@@ -91,7 +91,7 @@ export default function Hero() {
                 preload
                 quality={90}
                 sizes="(min-width: 1024px) 30vw, 64vw"
-                className="object-cover object-top"
+                className="hero-zoom object-cover object-top"
               />
               {/* rim light */}
               <div aria-hidden className="pointer-events-none absolute inset-0 rounded-t-full rounded-b-[32px] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.25),inset_10px_0_40px_-20px_rgb(255_240_235/0.7)]" />
@@ -106,7 +106,7 @@ export default function Hero() {
 
       {/* marquee */}
       <div aria-hidden className="marquee relative border-t border-cream/10 py-5">
-        <div className="marquee-track flex w-max">
+        <div className="marquee-track vel-marquee flex w-max">
           {[0, 1].map((k) => (
             <ul key={k} className="flex shrink-0 items-center">
               {hero.marquee.map((t) => (

@@ -57,12 +57,15 @@ function Cover({ kind }: { kind: ProjectCover }) {
   }
 }
 
-/** Compact project card: tilts toward the pointer; "View Live" only when a live URL is set. */
-export default function ProjectCard({ project, index, wide }: { project: Project; index: number; wide?: boolean }) {
+/**
+ * Project card (horizontal on tablet/desktop): abstract cover + details. Tilts gently toward the pointer;
+ * "View Live" only appears when `liveUrl` is set in src/data/projects.ts.
+ */
+export default function ProjectCard({ project, index, total }: { project: Project; index: number; total: number }) {
   const rx = useMotionValue(0);
   const ry = useMotionValue(0);
-  const rotateX = useSpring(useTransform(rx, (v) => v * -5), { stiffness: 180, damping: 20 });
-  const rotateY = useSpring(useTransform(ry, (v) => v * 6), { stiffness: 180, damping: 20 });
+  const rotateX = useSpring(useTransform(rx, (v) => v * -3), { stiffness: 160, damping: 20 });
+  const rotateY = useSpring(useTransform(ry, (v) => v * 4), { stiffness: 160, damping: 20 });
   const live = project.liveUrl.trim() !== "";
 
   const onMove = (e: PointerEvent<HTMLElement>) => {
@@ -80,21 +83,24 @@ export default function ProjectCard({ project, index, wide }: { project: Project
     <m.article
       onPointerMove={onMove}
       onPointerLeave={reset}
-      style={{ rotateX, rotateY, transformPerspective: 1000 }}
+      style={{ rotateX, rotateY, transformPerspective: 1200 }}
       data-cursor={live ? "View Live" : undefined}
-      className="group relative flex h-full flex-col rounded-[24px] border border-line bg-sand p-3 transition-[border-color,box-shadow] duration-500 hover:border-pink hover:shadow-[0_30px_60px_-36px_rgb(107_31_46/0.55)]"
+      className="group relative grid gap-3 rounded-[26px] border border-line bg-sand p-3 shadow-[0_30px_60px_-40px_rgb(74_20_32/0.5)] transition-[border-color,box-shadow] duration-500 hover:border-pink hover:shadow-[0_40px_70px_-36px_rgb(107_31_46/0.6)] md:min-h-[340px] md:grid-cols-[1.05fr_1fr] md:gap-0"
     >
-      <div className={`deep-surface relative overflow-hidden rounded-[18px] ${wide ? "aspect-[16/9] lg:aspect-[2.2/1]" : "aspect-[16/9]"}`}>
+      <div className="deep-surface relative aspect-[16/9] overflow-hidden rounded-[20px] md:aspect-auto">
         <Cover kind={project.cover} />
-        <span className="font-display absolute left-5 top-4 text-[2.4rem] leading-none text-cream">{String(index + 1).padStart(2, "0")}</span>
+        <span className="font-display absolute left-5 top-4 text-[2.6rem] leading-none text-cream md:text-[3.2rem]">{String(index + 1).padStart(2, "0")}</span>
         <span className="absolute bottom-4 left-5 text-[0.8rem] text-cream-dim">{project.year}</span>
       </div>
-      <div className="flex flex-1 flex-col px-3 pb-3 pt-5">
-        <h3 className="font-display text-[1.75rem] leading-tight text-wine">{project.title}</h3>
-        <p className="mt-2 text-[0.96rem] leading-relaxed text-muted">{project.description}</p>
-        <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Tech stack">
+      <div className="flex flex-col px-3 pb-3 pt-2 md:px-9 md:py-8">
+        <p className="eyebrow">
+          Project {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
+        </p>
+        <h3 className="font-display mt-2 text-[clamp(1.8rem,3vw,2.6rem)] leading-tight text-wine">{project.title}</h3>
+        <p className="mt-3 max-w-[46ch] text-[1rem] leading-relaxed text-muted">{project.description}</p>
+        <ul className="mt-5 flex flex-wrap gap-1.5" aria-label="Tech stack">
           {project.tags.map((t) => (
-            <li key={t} className="rounded-full border border-line-strong bg-cream px-2.5 py-0.5 text-[0.8rem] text-ink">
+            <li key={t} className="rounded-full border border-line-strong bg-cream px-3 py-1 text-[0.82rem] text-ink">
               {t}
             </li>
           ))}
@@ -106,10 +112,15 @@ export default function ProjectCard({ project, index, wide }: { project: Project
             rel="noopener noreferrer"
             aria-label={`View ${project.title} live (opens in a new tab)`}
             data-cursor="View Live"
-            className="mt-5 inline-flex h-10 items-center gap-2 self-start rounded-full bg-wine px-5 text-[0.88rem] font-medium text-cream transition-colors duration-300 hover:bg-deep"
+            className="group/live mt-6 inline-flex h-11 items-center gap-2 self-start rounded-full bg-wine px-5 text-[0.9rem] font-medium text-cream transition-colors duration-300 hover:bg-deep md:mt-auto"
           >
-            View Live
-            <ArrowIcon className="h-3.5 w-3.5 -rotate-45" />
+            <span className="roll">
+              <span className="roll__inner">
+                <span>View Live</span>
+                <span aria-hidden>View Live</span>
+              </span>
+            </span>
+            <ArrowIcon className="h-3.5 w-3.5 -rotate-45 transition-transform duration-500 ease-[var(--ease-silk)] group-hover/live:rotate-0" />
           </a>
         )}
       </div>

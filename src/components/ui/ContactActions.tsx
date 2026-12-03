@@ -23,7 +23,7 @@ const row =
   "group flex w-full items-center gap-4 rounded-2xl border border-cream/15 px-4 py-3.5 text-left transition-[border-color,background-color] duration-300 hover:border-pink/70 hover:bg-cream/[0.06]";
 const iconBox = "flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-cream/10 text-pink transition-colors duration-300 group-hover:bg-pink group-hover:text-deep";
 
-/** Copy email (with success state), email, WhatsApp and a CV download that never links to a missing file. */
+/** Copy email (with success state), email, WhatsApp and the CV download (public/cv.pdf). */
 export default function ContactActions() {
   const [copied, setCopied] = useState(false);
   const [notice, setNotice] = useState("");
@@ -35,23 +35,6 @@ export default function ContactActions() {
     setNotice("Email address copied to clipboard.");
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setCopied(false), 2400);
-  };
-
-  const downloadCv = async () => {
-    try {
-      const res = await fetch(contact.cv.href, { method: "HEAD", cache: "no-store" });
-      const type = res.headers.get("content-type") ?? "";
-      if (!res.ok || !type.includes("pdf")) throw new Error("missing");
-      const a = document.createElement("a");
-      a.href = contact.cv.href;
-      a.download = "Sumayya-Fazal-Hussain-CV.pdf";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setNotice("Downloading CV.");
-    } catch {
-      setNotice("The CV will be available here soon. Email me and I'll send it right away.");
-    }
   };
 
   return (
@@ -92,18 +75,17 @@ export default function ContactActions() {
           </a>
         </li>
         <li>
-          <button type="button" onClick={downloadCv} data-cursor-hover className={row}>
+          <a href={contact.cv.href} download={contact.cv.fileName} data-cursor-hover data-cursor="Download" className={row}>
             <span className={iconBox}>
               <DownloadIcon className="h-4 w-4" />
             </span>
             <span className="flex-1">
-              <span className="block text-[0.78rem] uppercase tracking-[0.14em] text-cream-dim">Résumé</span>
+              <span className="block text-[0.78rem] uppercase tracking-[0.14em] text-cream-dim">Résumé · PDF</span>
               <span className="block text-[1.02rem] text-cream">{contact.cv.label}</span>
             </span>
-          </button>
+          </a>
         </li>
       </ul>
-      {notice && !notice.startsWith("Email address") && notice !== "Downloading CV." && <p className="mt-3 text-[0.92rem] text-pink">{notice}</p>}
     </div>
   );
 }

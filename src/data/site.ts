@@ -62,8 +62,8 @@ export const contact = {
   headlineAccent: "intelligent.",
   email: "safiafazal847@gmail.com",
   whatsapp: { label: "+92 300 8975969", href: "https://wa.me/923008975969" },
-  /** Drop your CV at public/cv.pdf. Until then the button shows a friendly notice instead of a broken link. */
-  cv: { label: "Download CV", href: "/cv.pdf" },
+  /** Your CV lives at public/cv.pdf; replace that file to update it. */
+  cv: { label: "Download CV", href: "/cv.pdf", fileName: "Sumayya-Fazal-Hussain-CV.pdf" },
   projectTypes: [
     "AI Agent / Automation",
     "AI Chatbot / RAG",

@@ -2,18 +2,20 @@ import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { person, hero, seo } from "@/data/site";
+import { sfhSvg } from "@/lib/sfh";
 
 export const alt = seo.title;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-/** Social preview: burgundy, cream serif name, dusty-pink accent line, portrait in a blush arch. */
+/** Social preview: burgundy, SFH particle monogram, cream serif name, dusty-pink subline, portrait in a blush arch. */
 export default async function Image() {
   const [portrait, serif] = await Promise.all([
     readFile(join(process.cwd(), "src/assets/og-portrait.png")),
     readFile(join(process.cwd(), "public/fonts/InstrumentSerif-Regular.ttf")),
   ]);
   const src = `data:image/png;base64,${portrait.toString("base64")}`;
+  const logo = `data:image/svg+xml;base64,${Buffer.from(sfhSvg({ color: "#F6EFE6", id: "og", size: 120 })).toString("base64")}`;
 
   return new ImageResponse(
     (
@@ -30,11 +32,13 @@ export default async function Image() {
         }}
       >
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 0 0 80px", width: 760 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 22, color: "#D9BEBD", letterSpacing: 3 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 18, fontSize: 21, color: "#D9BEBD", letterSpacing: 3 }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={logo} width={120} height={120} alt="" style={{ marginLeft: -14 }} />
             <div style={{ width: 10, height: 10, borderRadius: 10, background: "#D9A6A9" }} />
             {hero.availability.toUpperCase()}
           </div>
-          <div style={{ display: "flex", flexDirection: "column", marginTop: 26, fontSize: 104, fontFamily: "Instrument Serif", lineHeight: 0.95 }}>
+          <div style={{ display: "flex", flexDirection: "column", marginTop: 8, fontSize: 100, fontFamily: "Instrument Serif", lineHeight: 0.95 }}>
             <span>{person.nameLines[0]}</span>
             <span>{person.nameLines[1]}</span>
           </div>

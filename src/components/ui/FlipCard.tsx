@@ -36,6 +36,12 @@ export default function FlipCard({ service, index }: { service: Service; index: 
   }, [flipped]);
 
   const onEnter = (e: PointerEvent) => e.pointerType === "mouse" && setFlipped(true);
+  /** spotlight follows the pointer (CSS variables, no re-render) */
+  const onMove = (e: PointerEvent<HTMLLIElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
+    e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+  };
   const onLeave = (e: PointerEvent) => e.pointerType === "mouse" && setFlipped(false);
   const onBlur = (e: FocusEvent<HTMLElement>) => {
     // a keyboard flip makes the focused face inert for a moment; that blur isn't "leaving the card"
@@ -61,6 +67,7 @@ export default function FlipCard({ service, index }: { service: Service; index: 
       data-flipped={live && flipped}
       onPointerEnter={live ? onEnter : undefined}
       onPointerLeave={live ? onLeave : undefined}
+      onPointerMove={live ? onMove : undefined}
       onBlur={live ? onBlur : undefined}
       onKeyDown={live ? onKey : undefined}
     >
@@ -81,8 +88,10 @@ export default function FlipCard({ service, index }: { service: Service; index: 
                 }
               }}
               data-cursor-hover
-              className="flex h-full w-full flex-col rounded-[22px] border border-line bg-sand p-5 text-left transition-[border-color,box-shadow] duration-500 group-hover/card:border-pink group-hover/card:shadow-[0_24px_50px_-30px_rgb(107_31_46/0.5)] md:p-6"
+              className="glow relative flex h-full w-full flex-col rounded-[22px] border border-line bg-sand p-5 text-left transition-[border-color,box-shadow] duration-500 group-hover/card:shadow-[0_28px_60px_-30px_rgb(107_31_46/0.55)] md:p-6"
             >
+              <span aria-hidden className="glow__spot" />
+              <span aria-hidden className="glow__border" />
               <FrontContent service={service} num={num} />
             </button>
           ) : (
@@ -99,18 +108,19 @@ export default function FlipCard({ service, index }: { service: Service; index: 
           onClick={(e) => {
             if (live && !(e.target as HTMLElement).closest("a")) setFlipped(false);
           }}
-          className={`flip__face flip__back on-deep flex flex-col bg-deep p-5 text-cream md:p-6 ${
+          className={`flip__face flip__back on-deep glow flex flex-col bg-deep p-5 text-cream md:p-6 ${
             live ? "rounded-[22px] shadow-[0_24px_50px_-26px_rgb(74_20_32/0.8)]" : "rounded-b-[22px]"
           }`}
         >
-          <p className="font-display text-[1.05rem] italic text-pink">{service.title}</p>
-          <p className="mt-3 text-[0.95rem] leading-relaxed text-cream md:text-[1rem]">{service.detail}</p>
+          {live && <span aria-hidden className="glow__border" />}
+          <p className="relative font-display text-[1.05rem] italic text-pink">{service.title}</p>
+          <p className="relative mt-3 text-[0.95rem] leading-relaxed text-cream md:text-[1rem]">{service.detail}</p>
           <a
             ref={link}
             href="#contact"
             {...scrollLinkProps("#contact")}
             data-cursor-hover
-            className="mt-auto inline-flex items-center gap-2 self-start pt-4 text-[0.9rem] font-medium text-cream"
+            className="relative mt-auto inline-flex items-center gap-2 self-start pt-4 text-[0.9rem] font-medium text-cream"
           >
             <span className="link-underline">Let&apos;s talk</span>
             <ArrowIcon className="h-3.5 w-3.5 text-pink" />
@@ -124,16 +134,16 @@ export default function FlipCard({ service, index }: { service: Service; index: 
 function FrontContent({ service, num }: { service: Service; num: string }) {
   return (
     <>
-      <span className="flex items-start justify-between">
+      <span className="relative flex items-start justify-between">
         <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-cream text-wine shadow-[inset_0_0_0_1px_var(--color-line)] transition-colors duration-500 group-hover/card:bg-wine group-hover/card:text-cream">
           <ServiceIcon name={service.icon} className="h-6 w-6" />
         </span>
         <span className="font-display text-[1.1rem] text-rose">{num}</span>
       </span>
-      <span className="mt-auto block text-[1.08rem] font-semibold leading-snug tracking-[-0.015em] text-wine md:text-[1.15rem]">
+      <span className="relative mt-auto block text-[1.08rem] font-semibold leading-snug tracking-[-0.015em] text-wine md:text-[1.15rem]">
         {service.title}
       </span>
-      {service.tag && <span className="mt-1.5 block text-[0.84rem] leading-snug text-muted">{service.tag}</span>}
+      {service.tag && <span className="relative mt-1.5 block text-[0.84rem] leading-snug text-muted">{service.tag}</span>}
     </>
   );
 }
