@@ -21,7 +21,8 @@ export default function RevealObserver() {
           io.unobserve(e.target);
         }
       },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.12 },
+      // threshold 0: any visible pixel counts, so very tall elements (long lists on phones) can never stay hidden
+      { rootMargin: "0px 0px -8% 0px", threshold: 0 },
     );
     els.forEach((el) => io.observe(el));
 

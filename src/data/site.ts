@@ -7,22 +7,19 @@ export const person = {
   name: "Sumayya Fazal Hussain",
   /** The hero splits the name over two lines. */
   nameLines: ["Sumayya", "Fazal Hussain"],
-  monogram: "SFH",
+  monogram: "SF",
   location: "Karachi, Pakistan",
 };
 
 export const hero = {
   role: "Full-Stack AI Developer & DevOps Engineer",
-  subline: "Forward Deployed AI Engineer",
+  subline: "Forward Deployed Engineer",
+  /** The hero headline; `accent` is set in the Flame → Tangerine gradient. */
+  headline: { before: "Building what's ", accent: "next", after: "." },
+  tagline: "Intelligent systems. Immersive digital experiences.",
   availability: "Available for freelance work",
-  primaryCta: { label: "View Projects", href: "#projects" },
-  secondaryCta: { label: "Hire Me", href: "#contact" },
-  /** Photo: replace public/profile.png and public/profile-cutout.png (transparent background). */
-  photo: {
-    cutout: "/profile-cutout.png",
-    original: "/profile.png",
-    alt: "Portrait of Sumayya Fazal Hussain in a burgundy blazer",
-  },
+  primaryCta: { label: "Explore my work", href: "#projects" },
+  secondaryCta: { label: "Discover more", href: "#about" },
   /** The marquee under the hero. */
   marquee: [
     "AI-Powered Web Apps",
@@ -54,14 +51,13 @@ export const socials = [
   { id: "instagram", label: "Instagram", handle: "@rapunzelhehe7", href: "https://www.instagram.com/rapunzelhehe7/" },
 ] as const;
 
-export type SocialId = (typeof socials)[number]["id"] | "email" | "whatsapp";
+export type SocialId = (typeof socials)[number]["id"] | "email";
 
 export const contact = {
   headline: "Let's build something intelligent.",
   /** The word that lights up with the accent gradient. */
   headlineAccent: "intelligent.",
   email: "safiafazal847@gmail.com",
-  whatsapp: { label: "+92 300 8975969", href: "https://wa.me/923008975969" },
   /** Your CV lives at public/cv.pdf; replace that file to update it. */
   cv: { label: "Download CV", href: "/cv.pdf", fileName: "Sumayya-Fazal-Hussain-CV.pdf" },
   projectTypes: [
@@ -76,11 +72,12 @@ export const contact = {
 };
 
 export const footer = {
-  copyright: "© 2026 Sumayya Fazal Hussain",
+  year: 2026,
+  copyright: "© 2026 Sumayya Fazal Hussain. All rights reserved.",
 };
 
 export const seo = {
   title: "Sumayya Fazal Hussain — Full-Stack AI Developer & DevOps Engineer",
   description:
-    "Full-Stack AI Developer & DevOps Engineer in Karachi, working as a Forward Deployed AI Engineer. AI-powered web apps, chatbots, agents and complete digital businesses, built and deployed end to end.",
+    "Full-Stack AI Developer & DevOps Engineer in Karachi, working as a Forward Deployed Engineer. AI-powered web apps, chatbots, agents and complete digital businesses, built and deployed end to end.",
 };

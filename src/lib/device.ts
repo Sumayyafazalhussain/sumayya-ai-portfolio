@@ -3,7 +3,7 @@
 export type MotionProfile = {
   reduced: boolean;
   touch: boolean;
-  /** Small screen, few cores or little memory: fewer particles, no heavy shaders. */
+  /** Small screen, few cores or little memory: lighter 3D, no heavy shaders. */
   lowPower: boolean;
 };
 

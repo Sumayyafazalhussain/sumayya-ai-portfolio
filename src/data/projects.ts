@@ -9,6 +9,8 @@
  *   liveUrl     → ADD YOUR LIVE LINK HERE, e.g. "https://my-app.vercel.app"
  *                 (while it is "", the "View Live" button is hidden)
  *   cover       → the abstract cover artwork: "orbit" | "grid" | "wave" | "stack" | "bloom"
+ *   image       → OPTIONAL screenshot, e.g. "/projects/my-app.webp" (put the file in public/projects/).
+ *                 When set, it replaces the abstract cover artwork.
  * To add a project, copy one object, paste it at the end and edit it.
  * To remove one, delete its object. Numbers (01, 02…) update automatically.
  */
@@ -22,6 +24,7 @@ export type Project = {
   tags: string[];
   liveUrl: string;
   cover: ProjectCover;
+  image?: string;
 };
 
 export const projects: Project[] = [

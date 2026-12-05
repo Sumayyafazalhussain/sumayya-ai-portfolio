@@ -18,5 +18,16 @@ export function scrollToTarget(target: string | number, offset = 0) {
     window.scrollTo({ top: target });
     return;
   }
-  document.querySelector(target)?.scrollIntoView();
+  const el = document.querySelector(target);
+  if (!el) return;
+  el.scrollIntoView();
+  // Phones render off-screen sections lazily (content-visibility: auto, see globals.css), so the sections we
+  // jump over start at a placeholder height. Once they have rendered, re-align until the target sits at the top.
+  let tries = 0;
+  const realign = () => {
+    if (Math.abs(el.getBoundingClientRect().top) <= 2 || tries++ >= 8) return;
+    el.scrollIntoView();
+    setTimeout(realign, 120);
+  };
+  setTimeout(realign, 120);
 }

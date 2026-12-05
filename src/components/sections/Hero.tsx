@@ -1,65 +1,95 @@
-import Image from "next/image";
 import type { CSSProperties } from "react";
 import { person, hero, socials } from "@/data/site";
 import MagneticButton from "@/components/ui/MagneticButton";
+import InPageLink from "@/components/ui/InPageLink";
 import Lazy3D from "@/components/three/Lazy3D";
-import Doodle from "@/components/animations/Doodle";
+import LaptopStatic from "@/components/three/LaptopStatic";
 import { ArrowIcon, MapPinIcon, SocialIcon, SparkIcon } from "@/components/ui/Icons";
 
-/** Splits a line into chars that rise out of a mask (CSS animation, staggered by --i). */
-function KineticLine({ text, start, className = "" }: { text: string; start: number; className?: string }) {
+/** entrance delays, compressed so the whole intro (preloader included) settles in about 1.5 s */
+const d = (s: number) => ({ "--d": `${(s * 0.55).toFixed(3)}s` }) as CSSProperties;
+
+/** One word that rises out of its own mask. Plain CSS, and its final state is fully visible (also without JS). */
+function Word({ children, i }: { children: string; i: number }) {
   return (
-    <span className={`block overflow-hidden pb-[0.08em] ${className}`}>
-      {Array.from(text).map((ch, i) => (
-        <span key={i} className="kin-char" style={{ "--i": start + i } as CSSProperties}>
-          {ch === " " ? " " : ch}
-        </span>
-      ))}
+    <span className="inline-block overflow-hidden pb-[0.1em] align-bottom">
+      <span className="hero-word inline-block" style={d(0.05 + i * 0.08)}>
+        {children}
+      </span>
     </span>
   );
 }
 
-const d = (s: number) => ({ "--d": `${s}s` }) as CSSProperties;
-
+/**
+ * Hero: clear, bold type on the left; a 3D desk on the right (a graphite laptop whose screen types code and runs
+ * a small AI dashboard, beside a closed notebook), lit with Flame and Tangerine. The canvas sits in its own
+ * column, so it never covers text. Phones get the same scene as an SVG, below the text.
+ */
 export default function Hero() {
   const [first, second] = person.nameLines;
+  const rest = second.split(" ");
   return (
-    <section id="top" aria-label="Introduction" className="deep-surface on-deep relative overflow-hidden">
-      <div className="relative mx-auto grid max-w-[1320px] items-center gap-10 px-5 pb-14 pt-28 md:px-8 lg:min-h-[min(100svh,900px)] lg:grid-cols-[1.08fr_0.92fr] lg:gap-6 lg:pb-16 lg:pt-32">
+    <section id="top" aria-label="Introduction" className="surface-carbon grain on-dark relative overflow-hidden">
+      {/* depth: a Flame glow behind the desk and a faint vertical grid */}
+      <div aria-hidden className="pointer-events-none absolute right-[-10%] top-[8%] h-[70vw] max-h-[900px] w-[70vw] max-w-[900px] rounded-full bg-[radial-gradient(closest-side,rgb(216_77_39/0.2),rgb(216_77_39/0.06)_60%,transparent)]" />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 opacity-[0.045] [background-image:linear-gradient(to_right,#F5EDE1_1px,transparent_1px)] [background-size:calc(100%/12)_100%] [mask-image:linear-gradient(to_bottom,black,transparent_85%)]"
+      />
+
+      <div data-fx="hero-out" className="relative z-10 mx-auto grid max-w-[1440px] items-center gap-12 px-5 pb-16 pt-28 md:px-8 md:pb-20 md:pt-32 lg:min-h-[100svh] lg:grid-cols-[1.05fr_0.95fr] lg:gap-6 lg:pb-24">
         {/* copy */}
         <div className="relative z-10">
-          <p className="hero-in inline-flex items-center gap-2.5 rounded-full border border-cream/20 bg-cream/[0.06] py-1.5 pl-3 pr-4 text-[0.82rem] text-cream" style={d(0)}>
-            <span className="pulse-dot relative h-2 w-2 rounded-full bg-pink" />
-            {hero.availability}
+          <p className="hero-in mono flex items-center gap-3 text-tangerine" style={d(0)}>
+            <span aria-hidden className="block h-px w-8 shrink-0 bg-flame" />
+            {hero.role}
           </p>
 
-          <h1 data-fx="name" className="font-display mt-7 text-[clamp(3.3rem,6.9vw,6.9rem)] leading-[0.94] text-cream">
+          <h1 className="t-hero mt-7 text-pearl">
             <span className="sr-only">{person.name}</span>
-            <span aria-hidden>
-              <KineticLine text={first} start={0} />
-              <KineticLine text={second} start={first.length} className="italic" />
+            <span aria-hidden className="block">
+              <Word i={0}>{first}</Word>
+            </span>
+            <span aria-hidden className="block">
+              {rest.map((w, i) => (
+                <span key={w}>
+                  <Word i={i + 1}>{w}</Word>
+                  {i < rest.length - 1 && " "}
+                </span>
+              ))}
             </span>
           </h1>
 
-          <p className="hero-in mt-7 max-w-[30ch] text-[clamp(1.15rem,1.7vw,1.5rem)] font-medium leading-snug tracking-[-0.01em] text-cream" style={d(0.35)}>
-            {hero.role}
+          <p className="hero-in t-display mt-7 text-pearl" style={d(0.35)}>
+            {hero.headline.before}
+            <span className="t-accent text-flame-grad">{hero.headline.accent}</span>
+            {hero.headline.after}
           </p>
-          <p className="hero-in relative mt-3 inline-block font-display text-[clamp(1.5rem,2.3vw,2.05rem)] italic leading-tight text-pink" style={d(0.45)}>
-            {hero.subline}
-            <Doodle kind="underline" className="absolute -bottom-2 left-0 h-3 w-full" delay={1.6} />
-          </p>
-
-          <p className="hero-in mt-6 flex items-center gap-2 text-[0.95rem] text-cream-dim" style={d(0.52)}>
-            <MapPinIcon className="h-4 w-4 text-pink" />
-            {person.location}
+          <p className="hero-in t-lead mt-5 max-w-[34rem] text-pearl-dim" style={d(0.45)}>
+            {hero.tagline}
           </p>
 
-          <div className="hero-in mt-9 flex flex-wrap items-center gap-3" style={d(0.6)}>
-            <MagneticButton label={hero.primaryCta.label} href={hero.primaryCta.href} tone="cream" cursor="Projects" icon={<ArrowIcon className="h-4 w-4" />} />
-            <MagneticButton label={hero.secondaryCta.label} href={hero.secondaryCta.href} tone="outline-cream" cursor="Hire" />
+          <ul className="hero-in mt-7 flex flex-wrap items-center gap-x-5 gap-y-3 text-[1rem] text-pearl" style={d(0.55)}>
+            <li className="flex items-center gap-2 font-medium">
+              <SparkIcon aria-hidden className="h-3 w-3 text-tangerine" />
+              {hero.subline}
+            </li>
+            <li className="mono inline-flex items-center gap-2 rounded-full border border-tangerine/40 bg-tangerine/10 px-3 py-1.5 text-pearl">
+              <span aria-hidden className="pulse-dot relative h-1.5 w-1.5 rounded-full bg-tangerine text-tangerine" />
+              {hero.availability}
+            </li>
+            <li className="flex items-center gap-1.5 text-pearl-dim">
+              <MapPinIcon aria-hidden className="h-4 w-4 text-tangerine" />
+              {person.location}
+            </li>
+          </ul>
+
+          <div className="hero-in mt-9 flex flex-wrap items-center gap-3" style={d(0.65)}>
+            <MagneticButton label={hero.primaryCta.label} href={hero.primaryCta.href} tone="flame" icon={<ArrowIcon className="h-4 w-4 rotate-45" />} />
+            <MagneticButton label={hero.secondaryCta.label} href={hero.secondaryCta.href} tone="outline-pearl" />
           </div>
 
-          <ul className="hero-in mt-9 flex items-center gap-2" style={d(0.7)} aria-label="Social profiles">
+          <ul className="hero-in mt-8 flex flex-wrap items-center gap-2.5" style={d(0.75)} aria-label="Social profiles">
             {socials.map((s) => (
               <li key={s.id}>
                 <a
@@ -68,56 +98,30 @@ export default function Hero() {
                   rel="noopener noreferrer"
                   aria-label={`${s.label} (opens in a new tab)`}
                   data-cursor-hover
-                  className="flex h-11 w-11 items-center justify-center rounded-full border border-cream/20 text-cream-dim transition-[color,border-color,background-color,transform] duration-300 hover:-translate-y-0.5 hover:border-pink hover:bg-pink/10 hover:text-cream"
+                  className="flex h-11 w-11 items-center justify-center rounded-full border border-pearl/20 text-pearl transition-[color,border-color,transform,background-color] duration-500 ease-[var(--ease-expo)] hover:-translate-y-1 hover:border-tangerine hover:bg-tangerine/10 hover:text-tangerine"
                 >
-                  <SocialIcon id={s.id} className="h-[1.05rem] w-[1.05rem]" />
+                  <SocialIcon id={s.id} className="h-4 w-4" />
                 </a>
               </li>
             ))}
           </ul>
         </div>
 
-        {/* portrait + 3D */}
-        <div className="relative mx-auto aspect-[10/11] w-full max-w-[560px] lg:max-w-none">
-          {/* soft halo */}
-          <div aria-hidden className="hero-halo absolute left-1/2 top-[8%] h-[80%] w-[70%] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(217_166_169/0.3),transparent)]" />
-          {/* arch portrait */}
-          <div className="hero-photo-in absolute bottom-0 left-1/2 aspect-[4/5] w-[64%] -translate-x-1/2">
-            <div className="hero-mask absolute inset-0 overflow-hidden rounded-t-full rounded-b-[32px] bg-[linear-gradient(180deg,#EBCBC9_0%,#D9A6A9_55%,#B97C82_100%)] shadow-[0_40px_80px_-30px_rgb(0_0_0/0.6),0_0_0_1px_rgb(246_239_230/0.14),0_0_60px_-10px_rgb(217_166_169/0.45)]">
-              <Image
-                src={hero.photo.cutout}
-                alt={hero.photo.alt}
-                fill
-                preload
-                quality={90}
-                sizes="(min-width: 1024px) 30vw, 64vw"
-                className="hero-zoom object-cover object-top"
-              />
-              {/* rim light */}
-              <div aria-hidden className="pointer-events-none absolute inset-0 rounded-t-full rounded-b-[32px] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.25),inset_10px_0_40px_-20px_rgb(255_240_235/0.7)]" />
-            </div>
-            <Doodle kind="sparkle" className="absolute -left-6 top-[18%] h-7 w-7" delay={2} strokeWidth={1.5} />
-            <Doodle kind="sparkle" className="absolute -right-4 top-[42%] h-4 w-4" delay={2.3} strokeWidth={1.5} />
+        {/* desk (6:5, matching the 3D camera and the static SVG) */}
+        <div className="hero-desk relative mx-auto w-full max-w-[520px] lg:max-w-none">
+          <div className="relative aspect-[6/5] w-full">
+            <LaptopStatic className="hero-static absolute inset-0 h-full w-full" />
+            <Lazy3D variant="hero" className="absolute inset-0" />
           </div>
-          {/* floating objects: canvas sits on the edges, objects are placed outside the face's column */}
-          <Lazy3D variant="hero" className="absolute inset-0 z-20" />
         </div>
-      </div>
 
-      {/* marquee */}
-      <div aria-hidden className="marquee relative border-t border-cream/10 py-5">
-        <div className="marquee-track vel-marquee flex w-max">
-          {[0, 1].map((k) => (
-            <ul key={k} className="flex shrink-0 items-center">
-              {hero.marquee.map((t) => (
-                <li key={t} className="flex items-center">
-                  <span className="font-display px-7 text-[clamp(1.35rem,2vw,1.8rem)] italic text-cream/85">{t}</span>
-                  <SparkIcon className="h-3.5 w-3.5 text-pink" />
-                </li>
-              ))}
-            </ul>
-          ))}
-        </div>
+        {/* scroll indicator */}
+        <InPageLink href="#about" className="hero-in mono group absolute bottom-8 right-8 hidden items-center gap-3 text-pearl-dim transition-colors hover:text-pearl lg:flex">
+          <span>Scroll</span>
+          <span aria-hidden className="relative block h-12 w-px overflow-hidden bg-pearl/20">
+            <span className="scroll-bead absolute inset-x-0 top-0 block h-1/3 bg-tangerine" />
+          </span>
+        </InPageLink>
       </div>
     </section>
   );

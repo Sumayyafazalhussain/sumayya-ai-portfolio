@@ -2,18 +2,17 @@
 
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import Image from "next/image";
 import { getMotionProfile, hasWebGL } from "@/lib/device";
 import type { SceneVariant } from "./Scene3D";
 
 const Scene3D = dynamic(() => import("./Scene3D"), { ssr: false });
 
-type Mode = "idle" | "static" | "live";
+type Mode = "idle" | "off" | "live";
 
 /**
  * 3D slot that never costs page-load time:
- *  - touch devices, narrow screens, reduced motion or no WebGL: the hero shows a pre-rendered image of the
- *    same objects (public/hero-sculpt.webp) with a gentle CSS float; three.js is never downloaded.
+ *  - touch devices, narrow screens, reduced motion or no WebGL: nothing is mounted and three.js is never
+ *    downloaded. The hero keeps its static SVG desk (LaptopStatic), which mirrors the 3D scene.
  *  - desktop: the live scene is loaded after the visitor's first interaction (mouse move, scroll, key),
  *    when the slot is near the viewport and the browser is idle. Rendering pauses whenever it's off-screen.
  */
@@ -29,7 +28,7 @@ export default function Lazy3D({ variant, className = "" }: { variant: SceneVari
     // phones / tablets / reduced motion get the static render; desktops get live 3D (fewer objects when low-power)
     const light = p.touch || p.reduced || window.innerWidth < 768;
     if (light) {
-      if (variant === "hero") queueMicrotask(() => setMode("static"));
+      queueMicrotask(() => setMode("off"));
       return;
     }
     queueMicrotask(() => setProfile({ lowPower: p.lowPower, reduced: p.reduced }));
@@ -43,7 +42,7 @@ export default function Lazy3D({ variant, className = "" }: { variant: SceneVari
       done = true;
       // probe WebGL only now (creating a context is not free), never during hydration
       if (!hasWebGL()) {
-        if (variant === "hero") setMode("static");
+        setMode("off");
         return;
       }
       if (window.requestIdleCallback) idle = window.requestIdleCallback(() => setMode("live"), { timeout: 1200 });
@@ -76,18 +75,17 @@ export default function Lazy3D({ variant, className = "" }: { variant: SceneVari
 
   return (
     <div ref={ref} aria-hidden className={`pointer-events-none ${className}`}>
-      {mode === "static" && (
-        <div className="hero-objects-float absolute inset-0">
-          <Image src="/hero-sculpt.webp" alt="" fill sizes="(min-width: 1024px) 40vw, 90vw" className="object-contain" />
-        </div>
-      )}
       {mode === "live" && (
         <div
           className={`absolute inset-0 transition-[opacity,scale] duration-[1400ms] ease-[var(--ease-silk)] ${
             ready ? "scale-100 opacity-100" : "scale-[0.94] opacity-0"
           }`}
         >
-          <Scene3D variant={variant} active={active} lowPower={profile.lowPower} reduced={profile.reduced} onReady={() => setReady(true)} />
+          <Scene3D variant={variant} active={active} lowPower={profile.lowPower} reduced={profile.reduced} onReady={() => {
+              setReady(true);
+              // the hero's static desk fades out once the live one is on screen
+              if (variant === "hero") document.documentElement.classList.add("hero3d");
+            }} />
         </div>
       )}
     </div>

@@ -11,7 +11,7 @@ const PATHS: Record<DoodleKind, { viewBox: string; d: string[] }> = {
 };
 
 /**
- * Fine hand-drawn dusty-pink line that draws itself when it scrolls into view (CSS stroke-dashoffset,
+ * Fine tangerine hairline that draws itself when it scrolls into view (CSS stroke-dashoffset,
  * toggled by the shared RevealObserver). Decorative only (aria-hidden). Position it with className.
  */
 export default function Doodle({
@@ -19,7 +19,7 @@ export default function Doodle({
   className = "",
   delay = 0.2,
   strokeWidth = 2,
-  color = "var(--color-pink)",
+  color = "var(--color-tangerine)",
 }: {
   kind: DoodleKind;
   className?: string;
@@ -40,7 +40,7 @@ export default function Doodle({
           strokeLinecap="round"
           strokeLinejoin="round"
           vectorEffect="non-scaling-stroke"
-          className="doodle-path"
+          className="draw-path"
           style={{ "--d": `${delay + i * 0.5}s` } as CSSProperties}
         />
       ))}

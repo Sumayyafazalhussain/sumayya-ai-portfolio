@@ -87,8 +87,8 @@ export default function LiquidCursor() {
     bindQuad(gl, prog);
     const u = uniforms(gl, prog, ["u_half", "u_trail", "u_trailR", "u_box", "u_round", "u_dir", "u_stretch", "u_color", "u_color2", "u_alpha", "u_ring"]);
     gl.uniform1f(u.u_half, SIZE / 2);
-    gl.uniform3fv(u.u_color, rgb("#D9A6A9"));
-    gl.uniform3fv(u.u_color2, rgb("#9A5560"));
+    gl.uniform3fv(u.u_color, rgb("#F18A45"));
+    gl.uniform3fv(u.u_color2, rgb("#6B6259"));
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
@@ -108,7 +108,7 @@ export default function LiquidCursor() {
     let mode: Mode = { kind: "dot" };
     let raf = 0;
     let idleFrames = 0;
-    // dusty-pink sparkle trail while hovering buttons/links (small pool of reused nodes, WAAPI)
+    // tangerine sparkle trail while hovering buttons/links (small pool of reused nodes, WAAPI)
     const pool = Array.from(sparkles.current?.children ?? []) as HTMLElement[];
     let poolIdx = 0;
     let lastSpark = 0;
@@ -198,8 +198,10 @@ export default function LiquidCursor() {
       const k = 0.2;
       const px = head.x;
       const py = head.y;
-      head.x += (mouse.x - head.x) * k;
-      head.y += (mouse.y - head.y) * k;
+      // a label pill sits beside the pointer (below-right), never on top of the content being pointed at
+      const label = mode.kind === "label";
+      head.x += (mouse.x + (label ? box.w + 18 : 0) - head.x) * k;
+      head.y += (mouse.y + (label ? box.h + 20 : 0) - head.y) * k;
       const vx = head.x - px;
       const vy = head.y - py;
       const speed = Math.hypot(vx, vy);
@@ -314,7 +316,7 @@ export default function LiquidCursor() {
       />
       <div ref={sparkles}>
         {Array.from({ length: 14 }).map((_, i) => (
-          <svg key={i} viewBox="0 0 20 20" className="absolute -left-[7px] -top-[7px] h-3.5 w-3.5 opacity-0" fill={i % 3 ? "#D9A6A9" : "#9A5560"}>
+          <svg key={i} viewBox="0 0 20 20" className="absolute -left-[7px] -top-[7px] h-3.5 w-3.5 opacity-0" fill={i % 3 ? "#F18A45" : "#B2ADA5"}>
             <path d="M10 0C10.6 6 14 9.4 20 10C14 10.6 10.6 14 10 20C9.4 14 6 10.6 0 10C6 9.4 9.4 6 10 0Z" />
           </svg>
         ))}
@@ -322,7 +324,7 @@ export default function LiquidCursor() {
       <div
         ref={labelEl}
         data-on=""
-        className="absolute left-0 top-0 flex h-11 items-center justify-center rounded-full bg-wine text-[0.8rem] font-medium tracking-[0.01em] text-cream shadow-[0_8px_30px_-8px_rgb(107_31_46/0.6)] opacity-0 transition-[opacity,scale] duration-300 ease-[var(--ease-silk)] [scale:0.4] data-[on=1]:opacity-100 data-[on=1]:[scale:1]"
+        className="absolute left-0 top-0 flex h-11 items-center justify-center rounded-full bg-tangerine font-mono text-[0.7rem] font-medium uppercase tracking-[0.14em] text-carbon-2 shadow-[0_8px_30px_-8px_rgb(15_16_17/0.6)] opacity-0 transition-[opacity,scale] duration-300 ease-[var(--ease-silk)] [scale:0.4] data-[on=1]:opacity-100 data-[on=1]:[scale:1]"
       >
         <span ref={labelText} className="whitespace-nowrap px-5" />
       </div>

@@ -1,54 +1,51 @@
 import type { ReactNode } from "react";
 import KineticTitle from "@/components/animations/KineticTitle";
-import Doodle, { type DoodleKind } from "@/components/animations/Doodle";
-import Reveal from "@/components/animations/Reveal";
+import Reveal, { Line } from "@/components/animations/Reveal";
 
 type Props = {
   index: number;
   label: string;
   id: string;
+  /** plain words (sans heading face) */
   title: string;
+  /** expressive words (italic serif) */
   accent?: string;
-  lede?: string;
-  /** doodle drawn around/under the accent words */
-  doodle?: DoodleKind;
-  deep?: boolean;
+  /** put the accent on its own line */
+  breakAccent?: boolean;
+  dark?: boolean;
   aside?: ReactNode;
   className?: string;
+  titleClassName?: string;
 };
 
-const DOODLE_POS: Partial<Record<DoodleKind, string>> = {
-  underline: "absolute -bottom-[0.12em] left-0 h-[0.28em] w-full",
-  squiggle: "absolute -bottom-[0.16em] left-0 h-[0.26em] w-full",
-  circle: "absolute -inset-x-[0.22em] -inset-y-[0.12em] h-[calc(100%+0.24em)] w-[calc(100%+0.44em)]",
-};
-
-/** Eyebrow + kinetic serif title (accent words italic, with a self-drawing doodle) + optional lede. */
-export default function SectionHeader({ index, label, id, title, accent, lede, doodle, deep, aside, className = "" }: Props) {
+/**
+ * Section opener, the same in every section: a small mono label ("02 — SERVICES") on a hairline rail, then a
+ * large Inter Tight title with one Instrument Serif italic accent in Tangerine. Words rise out of their own masks.
+ */
+export default function SectionHeader({ index, label, id, title, accent, breakAccent, aside, className = "", titleClassName = "" }: Props) {
+  const num = String(index).padStart(2, "0");
   return (
-    <div className={`flex flex-col gap-6 md:flex-row md:items-end md:justify-between ${className}`}>
-      <div className="max-w-[52rem]">
-        <Reveal variant="fade">
-          <p className="eyebrow flex items-center gap-3">
-            <span className={deep ? "text-pink" : "text-rose"}>{String(index).padStart(2, "0")}</span>
-            <span aria-hidden className={`h-px w-8 ${deep ? "bg-cream/30" : "bg-line-strong"}`} />
-            {label}
-          </p>
+    <div className={className}>
+      <div className="flex items-center gap-4">
+        <Reveal variant="fade" as="p" className="mono flex shrink-0 items-center gap-2.5 text-pearl">
+          <span className="text-tangerine">{num}</span>
+          <span aria-hidden className="text-pearl-dim">—</span>
+          <span>{label}</span>
         </Reveal>
+        <Line className="h-px flex-1 bg-[linear-gradient(90deg,var(--color-flame),rgb(245_237_225/0.12)_22%)]" delay={0.15} />
+      </div>
+      <div className="mt-8 flex flex-col gap-8 md:mt-10 lg:flex-row lg:items-end lg:justify-between">
         <KineticTitle
           id={id}
-          className={`font-display mt-4 text-[clamp(2.5rem,5.2vw,4.4rem)] leading-[1.02] ${deep ? "text-cream" : "text-wine"}`}
-          accentClassName={`italic ${deep ? "text-pink" : "text-rose"}`}
-          segments={accent ? [{ text: `${title} ` }, { text: accent, accent: true }] : [{ text: title }]}
-          accentDecoration={doodle ? <Doodle kind={doodle} className={DOODLE_POS[doodle] ?? ""} delay={0.7} /> : undefined}
+          className={`t-section max-w-[16ch] text-pearl ${titleClassName}`}
+          accentClassName="t-accent text-tangerine"
+          breakAccent={breakAccent}
+          segments={accent ? [{ text: title }, { text: accent, accent: true }] : [{ text: title }]}
         />
-        {lede && (
-          <Reveal delay={0.15}>
-            <p className={`mt-5 max-w-[46ch] text-[1.05rem] leading-relaxed ${deep ? "text-cream-dim" : "text-muted"}`}>{lede}</p>
-          </Reveal>
-        )}
+        {/* empty box between the title and the aside, reserved for the travelling coffee mug (MugTraveller) */}
+        <div aria-hidden data-mug-spot={id.replace(/-title$/, "")} className="hidden min-w-0 flex-1 self-stretch lg:block" />
+        {aside}
       </div>
-      {aside}
     </div>
   );
 }

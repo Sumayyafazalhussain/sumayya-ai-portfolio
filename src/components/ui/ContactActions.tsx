@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { contact } from "@/data/site";
-import { CheckIcon, CopyIcon, DownloadIcon, MailIcon, WhatsAppIcon } from "@/components/ui/Icons";
+import { CheckIcon, CopyIcon, DownloadIcon, MailIcon } from "@/components/ui/Icons";
 
 async function copyText(text: string) {
   try {
@@ -20,10 +20,10 @@ async function copyText(text: string) {
 }
 
 const row =
-  "group flex w-full items-center gap-4 rounded-2xl border border-cream/15 px-4 py-3.5 text-left transition-[border-color,background-color] duration-300 hover:border-pink/70 hover:bg-cream/[0.06]";
-const iconBox = "flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-cream/10 text-pink transition-colors duration-300 group-hover:bg-pink group-hover:text-deep";
+  "card card-lift group flex w-full items-center gap-4 rounded-2xl px-4 py-4 text-left";
+const iconBox = "flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pearl/[0.08] text-tangerine transition-colors duration-500 group-hover:bg-tangerine group-hover:text-carbon-2";
 
-/** Copy email (with success state), email, WhatsApp and the CV download (public/cv.pdf). */
+/** Copy email (with success state), email and the CV download (public/cv.pdf). */
 export default function ContactActions() {
   const [copied, setCopied] = useState(false);
   const [notice, setNotice] = useState("");
@@ -47,8 +47,8 @@ export default function ContactActions() {
           <button type="button" onClick={copy} data-cursor-hover className={row}>
             <span className={iconBox}>{copied ? <CheckIcon className="h-4 w-4" /> : <CopyIcon className="h-4 w-4" />}</span>
             <span className="min-w-0 flex-1">
-              <span className="block text-[0.78rem] uppercase tracking-[0.14em] text-cream-dim">{copied ? "Copied" : "Copy email"}</span>
-              <span className="block truncate text-[1.02rem] text-cream">{contact.email}</span>
+              <span className="mono block text-pearl-dim">{copied ? "Copied" : "Copy email"}</span>
+              <span className="block truncate text-[1.0625rem] font-heading font-semibold tracking-[-0.02em] text-pearl">{contact.email}</span>
             </span>
           </button>
         </li>
@@ -58,30 +58,19 @@ export default function ContactActions() {
               <MailIcon className="h-4 w-4" />
             </span>
             <span className="flex-1">
-              <span className="block text-[0.78rem] uppercase tracking-[0.14em] text-cream-dim">Email</span>
-              <span className="block text-[1.02rem] text-cream">Write to me</span>
+              <span className="mono block text-pearl-dim">Email</span>
+              <span className="block text-[1.0625rem] font-heading font-semibold tracking-[-0.02em] text-pearl">Write to me</span>
             </span>
           </a>
         </li>
         <li>
-          <a href={contact.whatsapp.href} target="_blank" rel="noopener noreferrer" data-cursor-hover className={row} aria-label={`WhatsApp ${contact.whatsapp.label} (opens in a new tab)`}>
-            <span className={iconBox}>
-              <WhatsAppIcon className="h-4 w-4" />
-            </span>
-            <span className="flex-1">
-              <span className="block text-[0.78rem] uppercase tracking-[0.14em] text-cream-dim">WhatsApp</span>
-              <span className="block text-[1.02rem] text-cream">{contact.whatsapp.label}</span>
-            </span>
-          </a>
-        </li>
-        <li>
-          <a href={contact.cv.href} download={contact.cv.fileName} data-cursor-hover data-cursor="Download" className={row}>
+          <a href={contact.cv.href} download={contact.cv.fileName} data-cursor-hover className={row}>
             <span className={iconBox}>
               <DownloadIcon className="h-4 w-4" />
             </span>
             <span className="flex-1">
-              <span className="block text-[0.78rem] uppercase tracking-[0.14em] text-cream-dim">Résumé · PDF</span>
-              <span className="block text-[1.02rem] text-cream">{contact.cv.label}</span>
+              <span className="mono block text-pearl-dim">Résumé · PDF</span>
+              <span className="block text-[1.0625rem] font-heading font-semibold tracking-[-0.02em] text-pearl">{contact.cv.label}</span>
             </span>
           </a>
         </li>

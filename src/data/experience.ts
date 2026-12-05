@@ -35,7 +35,7 @@ export const experience = [
     role: "AI Intern",
     company: "10Pearls",
     location: "",
-    period: "Oct 2025",
+    period: "October 2026",
     duration: "1 month",
     current: false,
     points: ["Built an AI-powered application."],

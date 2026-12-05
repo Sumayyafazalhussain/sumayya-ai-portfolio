@@ -8,7 +8,8 @@ import MagneticButton from "@/components/ui/MagneticButton";
 import Logo from "@/components/ui/Logo";
 import { SocialIcon } from "@/components/ui/Icons";
 
-const EASE = [0.76, 0, 0.24, 1] as const;
+/** the site-wide motion curve (expo out), same as --ease-silk in globals.css */
+const EASE_OUT = [0.16, 1, 0.3, 1] as const;
 
 export default function Navbar() {
   const [active, setActive] = useState<string>("");
@@ -112,68 +113,68 @@ export default function Navbar() {
     <>
       <m.header
         initial={false}
-        animate={{ y: hidden && !open ? "-120%" : "0%" }}
-        transition={{ duration: 0.7, ease: EASE }}
-        className="fixed inset-x-0 top-0 z-[100]"
+        animate={{ y: hidden && !open ? "-110%" : "0%" }}
+        transition={{ duration: 0.6, ease: EASE_OUT }}
+        className="on-dark fixed inset-x-0 top-0 z-[100]"
       >
-        <nav aria-label="Primary" className="relative mx-auto mt-3 flex h-14 max-w-[1320px] items-center justify-between px-3 md:mt-4 md:px-8">
-          <span className={`flex h-12 items-center rounded-full border px-1.5 backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-500 ${scrolled || open ? "border-line bg-cream/90 shadow-[0_10px_30px_-18px_rgb(74_20_32/0.5)]" : "border-cream/15 bg-cream/95"}`}>
-            <Logo />
-          </span>
+        {/* glass bar: transparent over the hero, Carbon + blur with a Graphite hairline once the page scrolls */}
+        <div
+          aria-hidden
+          className={`pointer-events-none absolute inset-0 border-b backdrop-blur-xl transition-[opacity,border-color] duration-[600ms] ease-[var(--ease-silk)] ${
+            scrolled || open ? "border-graphite bg-carbon/75 opacity-100" : "border-transparent bg-carbon/0 opacity-0"
+          }`}
+        />
+        <nav aria-label="Primary" className="nav-in relative mx-auto flex h-[4.5rem] max-w-[1440px] items-center justify-between gap-6 px-5 md:px-8">
+          <Logo />
 
-          <ul className="hidden h-12 items-center gap-0.5 rounded-full border border-line bg-cream/90 p-1 shadow-[0_10px_30px_-18px_rgb(74_20_32/0.5)] backdrop-blur-md lg:flex">
+          <ul className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 lg:flex">
             {nav.map((item) => {
               const isActive = active === item.id;
               return (
                 <li key={item.id} className="relative">
-                  {isActive && (
-                    <m.span
-                      layoutId="nav-active"
-                      aria-hidden
-                      className="absolute inset-0 rounded-full bg-wine"
-                      transition={{ type: "spring", stiffness: 420, damping: 36 }}
-                    >
-                    </m.span>
-                  )}
                   <a
                     href={`#${item.id}`}
                     onClick={(e) => go(e, `#${item.id}`)}
                     aria-current={isActive ? "location" : undefined}
-                    className={`group relative block rounded-full px-4 py-1.5 text-[0.86rem] transition-colors duration-300 ${
-                      isActive ? "text-cream" : "text-ink hover:text-wine"
+                    data-cursor-hover
+                    className={`relative block px-3.5 py-2 font-heading text-[0.9375rem] font-medium tracking-[-0.01em] transition-colors duration-300 ${
+                      isActive ? "text-pearl" : "text-pearl/80 hover:text-pearl"
                     }`}
                   >
-                    <span className="roll">
-                      <span className="roll__inner">
-                        <span>{item.label}</span>
-                        <span aria-hidden>{item.label}</span>
-                      </span>
-                    </span>
+                    {item.label}
+                    {isActive && (
+                      <m.span
+                        layoutId="nav-underline"
+                        aria-hidden
+                        className="absolute inset-x-3.5 -bottom-px h-px bg-flame"
+                        transition={{ duration: 0.6, ease: EASE_OUT }}
+                      />
+                    )}
                   </a>
                 </li>
               );
             })}
           </ul>
 
-          <div className="flex items-center gap-3">
-            <MagneticButton label={hireCta.label} href={hireCta.href} cursor="Hire" size="sm" tone="wine" className="ring-1 ring-cream/40 max-sm:hidden" />
+          <div className="flex items-center gap-2">
+            <MagneticButton label={hireCta.label} href={hireCta.href} size="sm" tone="flame" className="max-sm:hidden" />
             <button
               ref={burger}
               type="button"
               onClick={() => setOpen((o) => !o)}
               aria-expanded={open}
               aria-controls="mobile-menu"
-              className="relative flex h-12 w-12 items-center justify-center rounded-full border border-line bg-cream/95 backdrop-blur-md lg:hidden"
+              className="relative flex h-11 w-11 items-center justify-center rounded-full border border-graphite bg-carbon/80 backdrop-blur-xl lg:hidden"
             >
               <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
               <span aria-hidden className="relative block h-2.5 w-4">
                 <span
-                  className={`absolute left-0 top-0 h-[1.5px] w-full bg-wine transition-transform duration-500 ease-[var(--ease-curtain)] ${
+                  className={`absolute left-0 top-0 h-[1.5px] w-full bg-pearl transition-transform duration-[600ms] ease-[var(--ease-silk)] ${
                     open ? "translate-y-[4.5px] rotate-45" : ""
                   }`}
                 />
                 <span
-                  className={`absolute bottom-0 left-0 h-[1.5px] w-full bg-wine transition-transform duration-500 ease-[var(--ease-curtain)] ${
+                  className={`absolute bottom-0 left-0 h-[1.5px] w-full bg-tangerine transition-transform duration-[600ms] ease-[var(--ease-silk)] ${
                     open ? "-translate-y-[4.5px] -rotate-45" : ""
                   }`}
                 />
@@ -182,7 +183,6 @@ export default function Navbar() {
           </div>
         </nav>
       </m.header>
-
       <AnimatePresence>
         {open && (
           <m.div
@@ -191,28 +191,29 @@ export default function Navbar() {
             role="dialog"
             aria-modal="true"
             aria-label="Menu"
-            className="deep-surface on-deep fixed inset-0 z-[95] flex flex-col overflow-y-auto lg:hidden"
-            initial={reduce ? { opacity: 0 } : { clipPath: "inset(0% 0% 100% 0%)" }}
-            animate={reduce ? { opacity: 1 } : { clipPath: "inset(0% 0% 0% 0%)" }}
-            exit={reduce ? { opacity: 0 } : { clipPath: "inset(0% 0% 100% 0%)" }}
-            transition={{ duration: 0.7, ease: EASE }}
+            className="surface-carbon on-dark fixed inset-0 z-[95] flex flex-col overflow-y-auto lg:hidden"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.3, delay: reduce ? 0 : 0.1 } }}
+            transition={{ duration: 0.3, ease: EASE_OUT }}
           >
-            <ul className="relative mt-24 flex flex-1 flex-col justify-center gap-1 px-6">
+            <p className="mono relative mt-24 px-6 text-tangerine">Menu</p>
+            <ul className="relative flex flex-1 flex-col justify-center px-6">
               {nav.map((item, i) => (
-                <li key={item.id} className="overflow-hidden border-b border-cream/10">
+                <li key={item.id} className="overflow-hidden border-b border-pearl/10">
                   <m.a
                     href={`#${item.id}`}
                     onClick={(e) => go(e, `#${item.id}`)}
-                    className="group flex items-baseline gap-4 py-3"
-                    initial={reduce ? false : { y: "110%" }}
+                    className="group block py-3"
+                    initial={reduce ? false : { y: "105%" }}
                     animate={{ y: "0%" }}
-                    exit={reduce ? undefined : { y: "110%" }}
-                    transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: reduce ? 0 : 0.2 + i * 0.05 }}
+                    exit={reduce ? undefined : { y: "105%", transition: { duration: 0.3, ease: EASE_OUT } }}
+                    transition={{ duration: 0.6, ease: EASE_OUT, delay: reduce ? 0 : 0.08 + i * 0.05 }}
                   >
-                    <span className="text-xs tabular-nums text-pink">{String(i + 1).padStart(2, "0")}</span>
-                    <span className="font-display text-[clamp(2.4rem,11vw,3.8rem)] leading-[1.05] text-cream transition-colors group-hover:text-pink">
+                    <span className="font-heading text-[clamp(2.4rem,11vw,3.75rem)] font-semibold leading-[1.05] tracking-[-0.035em] text-pearl transition-colors group-hover:text-tangerine">
                       {item.label}
                     </span>
+
                   </m.a>
                 </li>
               ))}
@@ -220,7 +221,7 @@ export default function Navbar() {
             <m.div
               className="relative flex flex-wrap items-center justify-between gap-4 px-6 py-6"
               initial={{ opacity: 0 }}
-              animate={{ opacity: 1, transition: { delay: 0.5 } }}
+              animate={{ opacity: 1, transition: { delay: reduce ? 0 : 0.4, duration: 0.6 } }}
               exit={{ opacity: 0, transition: { duration: 0.2 } }}
             >
               <ul className="flex gap-2">
@@ -231,7 +232,7 @@ export default function Navbar() {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`${s.label} (opens in a new tab)`}
-                      className="flex h-11 w-11 items-center justify-center rounded-full border border-cream/20 text-cream-dim hover:border-pink hover:text-cream"
+                      className="flex h-11 w-11 items-center justify-center rounded-full border border-pearl/20 text-pearl-dim hover:border-tangerine hover:text-pearl"
                     >
                       <SocialIcon id={s.id} className="h-4 w-4" />
                     </a>
@@ -241,11 +242,11 @@ export default function Navbar() {
               <a
                 href={hireCta.href}
                 onClick={(e) => go(e, hireCta.href)}
-                className="rounded-full bg-cream px-6 py-2.5 text-sm font-medium text-deep"
+                className="inline-flex h-11 items-center rounded-full bg-flame px-6 font-heading text-[0.9375rem] font-bold text-carbon-2"
               >
                 {hireCta.label}
               </a>
-              <p className="eyebrow w-full">{person.location}</p>
+              <p className="mono w-full text-pearl-dim">{person.location}</p>
             </m.div>
           </m.div>
         )}

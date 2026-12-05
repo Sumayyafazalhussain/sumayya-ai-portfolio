@@ -4,13 +4,19 @@ import { useRef, type MouseEvent, type ReactNode } from "react";
 import { m, useMotionValue, useSpring } from "framer-motion";
 import { scrollLinkProps } from "@/components/ui/scrollLink";
 
-type Tone = "cream" | "wine" | "outline-cream" | "outline-wine";
+type Tone = "flame" | "tangerine" | "pearl" | "carbon" | "outline-pearl" | "outline-carbon";
 
-const TONES: Record<Tone, string> = {
-  cream: "bg-cream text-deep hover:bg-white shadow-[0_10px_30px_-12px_rgb(0_0_0/0.45)]",
-  wine: "bg-wine text-cream hover:bg-deep shadow-[0_12px_30px_-14px_rgb(107_31_46/0.7)]",
-  "outline-cream": "border border-cream/35 text-cream hover:border-cream hover:bg-cream/10",
-  "outline-wine": "border border-wine/30 text-wine hover:border-wine hover:bg-wine/5",
+/**
+ * [button classes, fill-disc colour, text colour while filled]
+ * Flame buttons carry Carbon labels (4.5:1), set bold and a size up so they read as large text with margin.
+ */
+const TONES: Record<Tone, [string, string, string]> = {
+  flame: ["bg-flame text-carbon-2 shadow-[0_16px_38px_-14px_rgb(216_77_39/0.6)]", "bg-tangerine", "group-hover:text-carbon-2 group-focus-visible:text-carbon-2"],
+  tangerine: ["bg-tangerine text-carbon-2 shadow-[0_14px_34px_-14px_rgb(241_138_69/0.55)]", "bg-pearl", "group-hover:text-carbon-2 group-focus-visible:text-carbon-2"],
+  pearl: ["bg-pearl text-carbon-2 shadow-[0_14px_34px_-16px_rgb(0_0_0/0.5)]", "bg-tangerine", "group-hover:text-carbon-2 group-focus-visible:text-carbon-2"],
+  carbon: ["bg-carbon text-pearl shadow-[0_14px_34px_-16px_rgb(0_0_0/0.7)]", "bg-tangerine", "group-hover:text-carbon-2 group-focus-visible:text-carbon-2"],
+  "outline-pearl": ["border border-pearl/60 text-pearl hover:border-pearl", "bg-pearl", "group-hover:text-carbon-2 group-focus-visible:text-carbon-2"],
+  "outline-carbon": ["border border-carbon/30 text-carbon", "bg-carbon", "group-hover:text-pearl group-focus-visible:text-pearl"],
 };
 
 type Props = {
@@ -18,8 +24,6 @@ type Props = {
   href?: string;
   onClick?: (e: MouseEvent<HTMLElement>) => void;
   tone?: Tone;
-  /** Liquid-cursor label shown while hovering, e.g. "Hire". */
-  cursor?: string;
   external?: boolean;
   download?: boolean;
   icon?: ReactNode;
@@ -35,8 +39,7 @@ export default function MagneticButton({
   label,
   href,
   onClick,
-  tone = "wine",
-  cursor,
+  tone = "carbon",
   external,
   download,
   icon,
@@ -63,12 +66,15 @@ export default function MagneticButton({
     y.set(0);
   };
 
-  const cls = `group relative inline-flex select-none items-center justify-center gap-2.5 rounded-full font-medium tracking-[-0.005em] transition-[background-color,border-color,color,box-shadow] duration-300 ${
-    size === "sm" ? "h-12 px-6 text-[0.88rem]" : "h-[3.25rem] px-7 text-[0.95rem]"
-  } ${TONES[tone]} ${className}`;
+  const [toneCls, fillCls, textCls] = TONES[tone];
+  const flame = tone === "flame";
+  const cls = `group relative isolate inline-flex select-none items-center justify-center gap-3 overflow-hidden rounded-full font-heading tracking-[-0.01em] transition-[border-color,color,box-shadow] duration-[400ms] ${
+    size === "sm" ? `h-11 px-5 ${flame ? "text-[0.95rem] font-bold" : "text-[0.85rem] font-semibold"}` : `h-14 px-7 ${flame ? "text-[1.1875rem] font-bold" : "text-[0.95rem] font-semibold"}`
+  } ${toneCls} ${textCls} ${className}`;
 
   const inner = (
     <>
+      <span aria-hidden className={`btn-fill -z-10 ${fillCls}`} />
       <span className="roll">
         <span className="roll__inner">
           <span>{label}</span>
@@ -85,7 +91,6 @@ export default function MagneticButton({
     style: { x: sx, y: sy },
     className: cls,
     "data-cursor-hover": true,
-    "data-cursor": cursor,
     "aria-label": ariaLabel,
   };
 

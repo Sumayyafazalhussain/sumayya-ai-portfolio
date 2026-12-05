@@ -11,7 +11,7 @@ export default function SmoothScroll() {
     const touch = !window.matchMedia("(hover: hover) and (pointer: fine)").matches;
     if (reduced || touch) return;
 
-    const lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 0.95, anchors: false, autoRaf: true });
+    const lenis = new Lenis({ lerp: 0.12, wheelMultiplier: 1, anchors: false, autoRaf: true }) // calm, not floaty;
     scrollState.lenis = lenis;
     lenis.on("scroll", (l: Lenis) => {
       scrollState.velocity = l.velocity;
